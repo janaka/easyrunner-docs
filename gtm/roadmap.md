@@ -264,8 +264,8 @@ personal-brand posts (see `distribution-strategy.md` → action 4).
 
 ### D.6 Personal brand cadence (manual, fed by D.3/D.5)
 
-Two LinkedIn posts + three to five X posts per week, one source asset every one to two weeks, drawn
-only from queue signals or the build log. The build of Workstream D itself is pillar 3 and the
+Two LinkedIn posts + three to five X posts per week, plus one [source asset](README.md#glossary)
+every one to two weeks, drawn only from queue signals or the build log. The build of Workstream D itself is pillar 3 and the
 proof point for `/ai-agent-sandbox/`.
 
 ### Success criteria (review after four weeks)
@@ -313,7 +313,7 @@ channels.
 - Paid-ad landing pages and the remaining 2×2 quadrants beyond Vercel/Lovable.
 - Discord, referral credits, feature voting, badges, auto-posting, ad/Figma automation (rejected; see
   `decisions.md`, Sept 2026).
-- Speculative long-form blog content. Blog posts are now written only as **source assets** for
+- Speculative long-form blog content. Blog posts are now written only as [source assets](README.md#glossary) for
   Workstream D: one every one to two weeks, on a problem observed in the signal queue, never on an
   imagined topic. Existing posts are still reused as proof on the funnel pages.
 - A full homepage visual redesign (fit-filter section is optional under "fuller redesign").

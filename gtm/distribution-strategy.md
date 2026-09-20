@@ -126,9 +126,19 @@ calendar.
    counts are a weak metric, what the experiment memory reveals. This dogfoods the agent sandbox
    story, because the sandbox is what runs those agents unattended.
 
-Cadence: two LinkedIn posts and three to five X posts per week, plus one source asset every one to
-two weeks. One source asset becomes several native pieces; the platforms get different entry points,
-never copies.
+**Cadence.** Two LinkedIn posts and three to five X posts per week, plus one **source asset** every
+one to two weeks.
+
+A source asset is one substantial piece of real work that everything else is cut from. An incident
+write-up, an architecture decision and why the alternative was rejected, a benchmark, a demo, a
+teardown of somebody's deployment workflow. It is the thing that took a day, not the thing that took
+ten minutes.
+
+Everything published in between is derived from it, so the week's posts are never invented from
+nothing. One asset becomes an X thread, a LinkedIn post, a diagram, a docs correction, and a specific
+request for testers. Each is rewritten for its platform rather than pasted. X gets the opinion and the
+argument, LinkedIn gets the professional consequence, the docs get the correction. The same paragraph
+posted to both reads as spam on both.
 
 ### 5. Run the distribution loop
 

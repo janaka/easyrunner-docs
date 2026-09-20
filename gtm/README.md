@@ -43,6 +43,12 @@ they are), both defined in [`positioning.md`](positioning.md).
 `positioning.md` and Talon's stored data. Renaming one breaks previously stored classifications, so
 keys are added and retired, never renamed.
 
+**Source asset** — one substantial piece of real work published every week or two, from which that
+period's posts are cut: an incident write-up, an architecture decision, a benchmark, a demo, a
+workflow teardown. Content is adapted from it per platform rather than invented per platform, and
+never pasted identically across platforms. See [`distribution-strategy.md`](distribution-strategy.md)
+→ action 4.
+
 **Experiment memory** — the record of what was sent, to whom, on which angle, and what happened.
 Replaces static lists of headline and CTA variants.
 
