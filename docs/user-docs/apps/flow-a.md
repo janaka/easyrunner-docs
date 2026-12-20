@@ -48,7 +48,7 @@ er app deploy my-app my-server --branch main
 4. Builds the image with Podman.
 5. Converts the Compose-format configuration into systemd-managed containers.
 6. Provisions DNS (when Cloudflare is linked) and configures Caddy to route each `web` service to its `service.domain`.
-7. Starts or restarts the app.
+7. Starts the app. On a redeploy, only services whose image, configuration, or declared secrets changed are restarted — see [What Restarts on Redeploy](operations.md#what-restarts-on-redeploy).
 
 ??? question "Build fails on the server"
     Check the deploy output first, then inspect app logs:

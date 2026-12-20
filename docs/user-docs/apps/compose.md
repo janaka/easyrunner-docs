@@ -44,9 +44,10 @@ networks:
 | `name:` | Used in generated systemd unit names. Use a unique app-specific value. |
 | `services:` | Defines the containers/processes inside the EasyRunner app. |
 | `networks.easyrunner_proxy_network` | Connects public services to Caddy's proxy network. |
-| `xyz.easyrunner.service.type` | Marks a service as `web`, `internal`, or `worker`. |
+| `xyz.easyrunner.service.type` | Marks a service as `web` (public) or `internal` (not public). |
 | `xyz.easyrunner.service.domain` | Public domain Caddy routes to this `web` service. Required on every `web` service. |
 | `xyz.easyrunner.service.port` | Tells Caddy which internal port the service listens on. |
+| `xyz.easyrunner.service.security-hardening` | Optional. How tightly the container is locked down: `standard` (default), `strict`, or `off`. See [Container hardening](../reference/compose-labels.md#container-hardening). |
 
 ## Build Arguments
 
@@ -66,6 +67,24 @@ Use build args for values that must exist while the image is built. Do not use t
 !!! warning "Do not bind public host ports"
     EasyRunner expects Caddy to be the public entry point. Avoid exposing app containers directly with host port bindings unless a guide explicitly tells you to.
 
+## Secrets
+
+A service receives an app secret only if it **declares** it: add the variable name to `environment:` with no value. The value stays in EasyRunner's vault and never appears in the file.
+
+```yaml
+services:
+  web:
+    image: localhost/my-app:latest
+    environment:
+      PORT: "3000"     # (1)!
+      DATABASE_URL:    # (2)!
+```
+
+1. A plain value.
+2. No value: filled from the app secret `DATABASE_URL` at deploy time.
+
+A secret that no service declares is not injected anywhere. See [Declare Secrets per Service](secrets.md#declare-secrets-per-service) for the full rules.
+
 ## Auto-Injected Environment Variables
 
 EasyRunner injects read-only metadata variables into every service container at deploy time. `EASYRUNNER_APP_URL` and `EASYRUNNER_APP_DOMAIN` resolve to **this service's own** public URL/domain (from its `service.domain` label). Reference them from your app or from `environment:` instead of hardcoding your domain:
@@ -82,7 +101,7 @@ When an app has several `web` services, each one's public URL is also exposed to
 
 ## Multi-Service Apps
 
-Each `web` service declares its own `service.domain`; `worker` and `internal` services are not routed and have no domain.
+Each `web` service declares its own `service.domain`; `internal` services are not routed and have no domain. A background worker is an `internal` service.
 
 ```yaml
 name: shop
@@ -97,7 +116,7 @@ services:
   worker:
     image: localhost/shop-worker:latest
     labels:
-      xyz.easyrunner.service.type: worker
+      xyz.easyrunner.service.type: internal
   redis:
     image: docker.io/library/redis:7-alpine
     labels:

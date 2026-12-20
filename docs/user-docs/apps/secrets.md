@@ -1,6 +1,9 @@
 # App Secrets
 
-App secrets are per-app values stored in EasyRunner's encrypted secrets vault and injected during deploy.
+App secrets are per-app values stored in EasyRunner's encrypted secrets vault. At deploy time each secret is handed to the services that [declare it](#declare-secrets-per-service) in the Compose-format file.
+
+!!! warning "A secret must be declared to reach a container"
+    Storing a secret is not enough on its own. A service only receives a secret if its `environment:` block names it. See [Declare Secrets per Service](#declare-secrets-per-service).
 
 The vault is designed to keep the same security posture while avoiding prompt fatigue. On macOS, commands that need several secrets use one master-key access path instead of triggering an approval prompt for every individual key. Operations that reveal or export sensitive material still require user presence when the configured unlock window has expired.
 
@@ -84,6 +87,8 @@ Use `push` when you want EasyRunner to sync all secrets for an app to the places
 er app secret push my-app my-server
 ```
 
+`push` updates the stored values; it does not restart anything. Running containers pick up a new value the next time they are restarted by a deploy.
+
 The push command routes secrets by name:
 
 | Secret name | Destination |
@@ -116,9 +121,58 @@ er app secret set my-app EASYRUNNER_GHCR_PAT
 !!! note "Reserved secrets vs. injected metadata"
     This reserved rule is about secrets *you set*. Separately, EasyRunner *injects* its own read-only `EASYRUNNER_*` metadata variables (such as `EASYRUNNER_APP_URL`) into your container at deploy time. Those are provided by EasyRunner, not secrets you manage. See [Auto-Injected Environment Variables](../reference/compose-labels.md#auto-injected-environment-variables).
 
-## Runtime Injection
+## Declare Secrets per Service
 
-Non-reserved app secrets are made available to your containers during deployment. Keep sensitive values out of Compose-format files and source control; store them as app secrets instead.
+A secret reaches a container only if that service **declares** it. Declaring means adding the variable name to the service's `environment:` block with **no value**. This is the standard Compose way of saying "this value is supplied from outside".
+
+=== "Map form"
+
+    ```yaml
+    services:
+      web:
+        environment:
+          NODE_ENV: production   # (1)!
+          DATABASE_URL:          # (2)!
+          STRIPE_KEY:
+      db:
+        environment:
+          POSTGRES_PASSWORD:     # (3)!
+    ```
+
+    1. A plain value, written in the file. Not a secret.
+    2. No value: filled from the app secret named `DATABASE_URL`.
+    3. Only the `db` service gets this one. `web` never sees it.
+
+=== "List form"
+
+    ```yaml
+    services:
+      web:
+        environment:
+          - NODE_ENV=production
+          - DATABASE_URL   # (1)!
+          - STRIPE_KEY
+    ```
+
+    1. A name with no `=` is a declared secret.
+
+The value itself never goes in the file. EasyRunner hands each declared secret to the container as a Podman secret, not as a plain environment line in the generated service config.
+
+Rules worth knowing:
+
+- **A secret no service declares is not injected anywhere.** The deploy prints a warning naming it, which also catches typos.
+- **A declared name with no matching app secret** prints a warning, and that container starts without the variable.
+- **The secret must be the whole variable.** Placing a secret inside a longer value, such as `postgres://user:${DB_PASSWORD}@db/app`, is not supported. Store the full connection string as one secret instead.
+- **`EASYRUNNER_*` secrets are never injected**, even if declared. They are [reserved](#reserved-easyrunner-secrets).
+
+!!! danger "Breaking change in v0.75: undeclared secrets are no longer injected"
+    Before v0.75, every app secret was injected into every container automatically. Now each service only gets the secrets it declares, so a database password is no longer visible to your web container unless it asks for it.
+
+    An app whose Compose-format file does not declare its secrets **loses them on its next deploy** and will likely fail to start.
+
+    **To migrate:** for each secret, add a value-less `environment:` entry under every service that needs it, then redeploy. For Flow B, re-run `er app update-details --compose-file ...` first so the stored copy is updated. Watch the deploy output for "no service declares it" warnings.
+
+Keep sensitive values out of Compose-format files and source control; store them as app secrets instead.
 
 Sensitive reads are gated. Commands such as `er app secret get`, `er app secret generate`, `er backup init`, `er backup run`, and `er server run-sudo` may ask for Touch ID or your device password on macOS when the unlock window has expired. The default unlock window is **60 minutes** — a successful presence check keeps subsequent sensitive commands uninterrupted for that period.
 
@@ -130,6 +184,8 @@ To rotate a secret, set it again and redeploy:
 er app secret set my-app SESSION_SECRET
 er app deploy my-app my-server
 ```
+
+The redeploy only restarts the services that declare the changed secret (plus any service that depends on them). Everything else keeps running. See [What Restarts on Redeploy](operations.md#what-restarts-on-redeploy).
 
 If the app is already deployed and you only need to refresh stored secrets on the host or in GitHub Actions, use:
 

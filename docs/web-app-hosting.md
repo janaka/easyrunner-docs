@@ -8,7 +8,7 @@ description: Everything EasyRunner does to turn a plain Ubuntu VPS into a harden
 Everything EasyRunner does to turn a plain Ubuntu VPS into a hardened, HTTPS web host — and to keep your apps running on it.
 
 !!! tip "The other building block"
-    Putting AI agents inside your product? [AI agent sandboxes](ai-agent-sandbox.md) are where those agents — and everything they do at runtime — actually run. In development.
+    Putting AI agents inside your product? [AI agent sandboxes](ai-agent-sandbox.md) are where those agents — and everything they do at runtime — actually run. Early release.
 
 <div class="grid cards" markdown>
 
@@ -16,7 +16,9 @@ Everything EasyRunner does to turn a plain Ubuntu VPS into a hardened, HTTPS web
 
     ---
 
-    Launch an Ubuntu 24.04 VPS/VM in _your_ cloud provider account with a single `er server create` command. 
+    Launch an Ubuntu 24.04 VPS/VM in _your_ cloud provider account with a single `er server create` command. Pick the server size and location; both are checked against the provider's live catalogue before anything is created.
+
+    Servers EasyRunner creates are protected against accidental deletion. Only `er server delete` removes one.
 
     Current support for: Hetzner. More providers coming soon.
 
@@ -25,7 +27,11 @@ Everything EasyRunner does to turn a plain Ubuntu VPS into a hardened, HTTPS web
 
     ---
 
-    A single `er server init` command configures _your_ Ubuntu VPS/VM as a secure web host.
+    A single `er server init` command configures _your_ Ubuntu VPS/VM as a secure web host. It is safe to re-run: it only changes what is missing or wrong, so it also repairs a server.
+
+    `er server upgrade` moves a server to the configuration shipped with a newer EasyRunner release. It shows the plan and asks before changing anything.
+
+    The Caddy reverse proxy image is pinned by digest (an exact fingerprint of its contents), so a tampered image tag cannot reach your server.
 
 -   #### CIS Level 1 Server Hardening OTB [Coming]
 
@@ -57,6 +63,8 @@ Everything EasyRunner does to turn a plain Ubuntu VPS into a hardened, HTTPS web
 
     Build a WireGuard mesh between your machine and your servers with `er mesh`, then lock SSH down to that private network so port 22 is no longer exposed to the public internet. A dead-man's switch guards against accidental lockout.
 
+    Each tunnel carries a pre-shared key, which makes it post-quantum resistant: traffic recorded today cannot be decrypted by a future quantum computer.
+
 
 -   #### Application Security Scanning
 
@@ -74,6 +82,8 @@ Everything EasyRunner does to turn a plain Ubuntu VPS into a hardened, HTTPS web
     Flow A: trigger from the CLI and build the image on the web host.
 
     Flow B: deploy a pre-built image from a container registry such as GHCR (private images supported).
+
+    Redeploys are selective: only the services whose image, configuration, or secrets changed are restarted. Shipping a new app version does not restart your database.
 
     Git push trigger (coming). Git push + GitHub Action build (coming).
 
@@ -109,7 +119,7 @@ Everything EasyRunner does to turn a plain Ubuntu VPS into a hardened, HTTPS web
 
     ---
 
-    Store per-app secrets in your system keyring with `er app secret`. They are injected into your containers at deploy time and kept out of your repo and Compose files.
+    Store per-app secrets in EasyRunner's encrypted vault with `er app secret`. Each service receives only the secrets it declares, at deploy time, and the values stay out of your repo and Compose files.
 
 
 -   #### Built-in Health Checks

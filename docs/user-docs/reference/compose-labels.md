@@ -21,15 +21,19 @@ EasyRunner reads labels on each service entry to decide how to route and run it.
 
 | Label | Applied to | Meaning |
 | --- | --- | --- |
-| `xyz.easyrunner.service.type` | Service entry | Service role. Values: `web`, `internal`, `worker`. |
+| `xyz.easyrunner.service.type` | Service entry | Service role. Values: `web`, `internal`. |
 | `xyz.easyrunner.service.domain` | `web` services | Public domain Caddy routes to this service. **Required on every `web` service; must be unique within the app.** |
 | `xyz.easyrunner.service.framework` | `web` services | Routing/framework hint such as `standardbackend` or `nextjs`. |
 | `xyz.easyrunner.service.port` | `web` services | Port the service listens on inside the container network, quoted as a string (default `3000`). |
 | `xyz.easyrunner.service.build-context` | Service entry | Optional Flow A build context relative to the repo root. |
+| `xyz.easyrunner.service.security-hardening` | Service entry | Optional container lock-down level. Values: `standard` (default), `strict`, `off`. See [Container hardening](#container-hardening). |
 
 ### Label values
 
-- **`service.type`** — `web` (publicly routable through Caddy), `internal` (reachable only inside the app stack), or `worker` (background process with no inbound port).
+- **`service.type`** — `web` (publicly routable through Caddy) or `internal` (not routed, no domain; reachable only by sibling services on a private network they share). Use `internal` for databases, caches, and background workers.
+
+    !!! note "`worker` is no longer a service type"
+        Earlier versions of these docs listed a third value, `worker`. It never behaved differently from `internal`, so it has been retired. Use `internal` for background workers.
 - **`service.domain`** — the public domain for a `web` service, for example `shop.example.com`. The compose file is the source of truth for routing — there is no app-level `--custom-domain` flag. Required on every `web` service and must be unique within the app. DNS A-records for every declared domain are provisioned at deploy time.
 - **`service.framework`** — `standardbackend` (generic HTTP backend) or `nextjs` (Next.js-aware Caddy configuration).
 - **`service.port`** — the container's internal listen port, quoted as a string (for example `"3000"`). Defaults to `3000` when omitted.
@@ -46,6 +50,31 @@ EasyRunner reads labels on each service entry to decide how to route and run it.
     | `xyz.easyrunner.appBuildContext` | `xyz.easyrunner.service.build-context` |
 
     The older `xyz.easyrunner.appIsPublic: true` flag is also still honored but deprecated. Mark public services with `xyz.easyrunner.service.type: web` instead.
+
+## Container Hardening
+
+**Hardening** means limiting what a container is allowed to do, so that a bug or break-in inside one app can do less damage. EasyRunner applies a safe level to every service by default. Change it per service with the `security-hardening` label.
+
+| Level | What it does | When to use it |
+| --- | --- | --- |
+| `standard` | The default. Blocks privilege escalation (`no-new-privileges`) and mounts `/tmp`, `/var/tmp`, and `/dev/shm` so that files written there cannot be executed. | Leave it on. It has almost no compatibility cost. |
+| `strict` | Everything in `standard`, plus a **read-only root filesystem** and **all Linux capabilities dropped**. | Apps that only write to declared volumes and temp directories. |
+| `off` | No hardening. | Only as an escape hatch when a default breaks your app. |
+
+```yaml
+services:
+  web:
+    image: ghcr.io/acme/web:latest
+    labels:
+      xyz.easyrunner.service.security-hardening: "strict" # (1)!
+```
+
+1. Always quote the value. Unquoted, YAML reads `off` as the boolean `false`.
+
+!!! warning "`strict` needs a volume for every path your app writes to"
+    With a read-only root filesystem, an app that writes outside the temp directories fails unless that path is a declared volume. Add a volume for each such path before switching to `strict`.
+
+A missing, blank, or misspelled value falls back to `standard`, so a typo leaves hardening **on**. Redeploy the app for a change to take effect.
 
 ## Service Examples
 
@@ -141,7 +170,7 @@ networks:
 
 1. A `web` service that also needs a private sibling joins both the public proxy network and a private network you declare yourself.
 2. On a private network EasyRunner registers each service under its **bare compose name**, so `redis` resolves the normal docker-compose way.
-3. `internal` / `worker` services stay off `easyrunner_proxy_network` — they get no domain and are not publicly reachable.
+3. `internal` services stay off `easyrunner_proxy_network` — they get no domain and are not publicly reachable.
 
 The storefront can reach the backend's public API via `EASYRUNNER_SERVICE_BACKEND_URL` (see below), and the backend reaches redis internally by the bare name `redis`.
 
@@ -165,6 +194,26 @@ services:
 
 !!! warning "Build args are not secrets"
     Build arguments can be visible in image history and build logs. Do not use them for passwords, tokens, or private keys. Store sensitive runtime values with [App Secrets](../apps/secrets.md).
+
+## Declared Secrets
+
+An `environment:` entry with **no value** declares an [app secret](../apps/secrets.md). EasyRunner fills it from the vault at deploy time, for that service only.
+
+```yaml
+services:
+  web:
+    environment:
+      NODE_ENV: production
+      DATABASE_URL:        # (1)!
+  db:
+    environment:
+      POSTGRES_PASSWORD:   # (2)!
+```
+
+1. Filled from the app secret `DATABASE_URL`. In list form, write `- DATABASE_URL` with no `=`.
+2. Only `db` receives this secret.
+
+App secrets that no service declares are not injected. See [Declare Secrets per Service](../apps/secrets.md#declare-secrets-per-service).
 
 ## Auto-Injected Environment Variables
 

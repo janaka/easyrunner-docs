@@ -142,7 +142,19 @@ services:
         NEXT_PUBLIC_STRIPE_KEY: "pk_live_..."
 ```
 
-Runtime-only values should stay in app secrets and normal runtime environment configuration.
+Runtime-only values should stay in app secrets and normal runtime environment configuration. Store each one with `er app secret set`, then **declare** it as a value-less `environment:` entry under the service that reads it. A secret no service declares is not injected:
+
+```yaml
+services:
+  web:
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      NEXTAUTH_SECRET:   # (1)!
+      DATABASE_URL:
+```
+
+1. No value: filled from the app secret of the same name. See [Declare Secrets per Service](../apps/secrets.md#declare-secrets-per-service).
 
 ## Deploy
 
@@ -165,6 +177,6 @@ Your app should be available at `https://next-demo.example.com` after DNS and ce
 2. Set `xyz.easyrunner.service.domain` to the domain you want this app served at.
 3. Make sure your container listens on the same port as `xyz.easyrunner.service.port`.
 4. Set `xyz.easyrunner.service.framework: nextjs` on the public service so EasyRunner uses the Next.js-aware Caddy routing.
-5. Store sensitive values with `er app secret`, not in the Compose-format file.
+5. Store sensitive values with `er app secret`, not in the Compose-format file, and declare each one as a value-less `environment:` entry on the service that needs it.
 6. Use `build.args` for build-time `NEXT_PUBLIC_` values.
 7. Deploy a release branch with `er app deploy <app> <server> --branch <branch>` if needed.

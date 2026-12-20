@@ -43,6 +43,12 @@ er app start my-app my-server
 er app restart my-app my-server
 ```
 
+| Command | What it does |
+| --- | --- |
+| `er app start` | Starts services that are stopped. It never restarts a service that is already running, and reports what it did per service. |
+| `er app stop` | Stops every service in the app. |
+| `er app restart` | Stops then starts **every** service. Use this when you want to bounce the whole app. |
+
 ## Redeploy
 
 ```bash
@@ -51,6 +57,35 @@ er app deploy my-app my-server --branch main
 ```
 
 Flow A can use `--branch`. Flow B deploys the stored image references and ignores branch selection.
+
+If a deploy fails, `er app deploy` says so and exits with a non-zero status, so scripts and CI jobs can detect the failure.
+
+### What Restarts on Redeploy
+
+A redeploy only restarts a running service when something about it actually changed:
+
+- its **image** changed (EasyRunner compares the real image contents, so a moving tag like `:latest` is handled), or
+- its **configuration** changed (environment variables, volumes, ports, labels, domains, and so on), or
+- a **secret it declares** was added, removed, or given a new value.
+
+Everything else keeps running. Shipping a new version of your web service no longer restarts its database or cache.
+
+The deploy output tells you what happened to each service:
+
+```text
+   ⏸  db: unchanged, left running
+   🔄 web: image changed, restarted
+   🔄 worker: restarted because web restarted
+```
+
+A few details:
+
+- **Dependents restart too.** If service B lists service A under `depends_on`, restarting A also restarts B. Restarting the app never touches the database, but restarting the database restarts the app that depends on it.
+- **Stopped services are started.**
+- **There is no force-restart flag on deploy.** To restart everything, use `er app restart`.
+
+!!! note "First deploy after upgrading to v0.75"
+    The first deploy after you upgrade the CLI restarts every service once. After that, only changed services restart.
 
 ## Remove
 

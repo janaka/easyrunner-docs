@@ -102,6 +102,23 @@ Caddy handles certificate issuance and renewal for every routed domain. Because 
     Certificates can take a minute to issue while a freshly created DNS record
     propagates (TTL 300s). Caddy retries automatically.
 
+## Security Defaults at the Edge
+
+Every routed domain gets two protections from Caddy, with nothing to configure.
+
+**Baseline security headers.** These response headers are added when your app does not set them itself. If your app sets its own value, your app's value wins.
+
+| Header | Default value |
+| --- | --- |
+| `X-Content-Type-Options` | `nosniff` |
+| `X-Frame-Options` | `SAMEORIGIN` |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` |
+| `Permissions-Policy` | `geolocation=(), camera=(), microphone=()` |
+
+`Strict-Transport-Security` (HSTS) is deliberately not set for you, because browsers cache it for a long time. Set it in your app if you want it.
+
+**Scanner paths are blocked.** Requests for paths that automated scanners probe, such as `/.env`, `/.git/*`, `/.aws/*`, `/.ssh/*`, `/wp-admin/*`, `/wp-login.php`, `/xmlrpc.php`, `/phpmyadmin/*`, and `/actuator/*`, get a `403` from Caddy and never reach your app.
+
 ??? question "HTTPS is not working"
     Check these first:
 

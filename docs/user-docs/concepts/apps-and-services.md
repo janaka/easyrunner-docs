@@ -74,7 +74,7 @@ labels:
   xyz.easyrunner.service.port: "3000" # (3)!
 ```
 
-1. Service role: `web`, `internal`, or `worker`. `web` means this service can receive public traffic through Caddy.
+1. Service role: `web` or `internal`. `web` means this service can receive public traffic through Caddy. Everything else (databases, caches, background workers) is `internal`.
 2. The public domain Caddy routes to this `web` service. Each `web` service has its own; an app can route several domains.
 3. Internal container port Caddy should proxy to.
 

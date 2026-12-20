@@ -54,6 +54,9 @@ networks:
     external: true
 ```
 
+!!! tip "App secrets must be declared"
+    If a service needs an app secret, declare it as a value-less `environment:` entry (for example `DATABASE_URL:`) in this file. Undeclared secrets are not injected. See [Declare Secrets per Service](secrets.md#declare-secrets-per-service).
+
 ## Private GHCR Images
 
 Store the registry pull credentials as reserved app secrets:

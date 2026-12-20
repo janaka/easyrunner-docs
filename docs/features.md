@@ -20,13 +20,13 @@ Your app and your agents run on the same infrastructure, driven by the same CLI 
 
     [:octicons-arrow-right-24: What's in it](web-app-hosting.md)
 
--   :material-robot-outline: **AI agent sandboxes** — in development
+-   :material-robot-outline: **AI agent sandboxes** — early release
 
     ---
 
     Somewhere safe for your product's agents to run, and for whatever they do while they're running: strongly isolated, fast to create and destroy, capability controlled, and auditable — priced like the rest of EasyRunner rather than metered by the second.
 
-    [:octicons-arrow-right-24: What it's for](ai-agent-sandbox.md)
+    [:octicons-arrow-right-24: What it's for](ai-agent-sandbox.md) · [Set up a sandbox host](user-docs/servers/sandbox-host.md)
 
 </div>
 

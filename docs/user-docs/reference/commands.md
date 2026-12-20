@@ -40,6 +40,7 @@ er backup --help  # (4)!
 	| Link GitHub | `er link github` |
 	| Link Hetzner | `er link hetzner <project> --api-key <token>` |
 	| Link Cloudflare | `er link cloudflare <account> --api-token <token>` |
+	| Link GHCR pull credential (sandbox hosts) | `er link ghcr --username <github-user>` |
 	| List linked accounts on macOS | `er link list` |
 	| Diagnose all links | `er link doctor` |
 	| Show GitHub link status | `er link github --status` |
@@ -48,15 +49,21 @@ er backup --help  # (4)!
 
 ???+ abstract "Servers"
 
+	`--role` is required on `create` and `init`. Use `webapphost` for a server that hosts web apps, or `sandboxhost` for a [sandbox host](../servers/sandbox-host.md).
+
 	| Task | Command |
 	| --- | --- |
 	| Add existing server | `er server add <name> <ip-or-hostname>` |
-	| Create Hetzner server | `er server create <name> hetzner` |
+	| Create Hetzner server | `er server create <name> hetzner --role webapphost` |
+	| Create with a size, location, and Hetzner project | `er server create <name> hetzner --role webapphost --type <type> --location <location> --link <link-name>` |
+	| Delete a Hetzner server | `er server delete <name> hetzner` |
+	| List servers (role, config status, last init) | `er server list` |
 	| Show generated SSH key | `er server show-ssh-key <name>` |
 	| Test SSH | `er server ssh-connect-test <name> --username <user>` |
-	| Initialize web host | `er server init <name> --username <user>` |
+	| Initialize or repair a web host | `er server init <name> --username <user> --role webapphost` |
+	| Preview a server upgrade | `er server upgrade <name> --dry-run` |
+	| Upgrade server configuration | `er server upgrade <name>` |
 	| Run health diagnostics | `er server doctor <name>` |
-	| Auto-fix server issues | `er server doctor <name> --fix` |
 	| Show operational status | `er server status <name>` |
 	| Operational status as JSON | `er server status <name> --json` |
 	| Reapply firewall policy | `er server reapply-firewall <name>` |
@@ -138,3 +145,22 @@ er backup --help  # (4)!
 	| Diagnose mesh health | `er mesh doctor` |
 	| Restrict SSH to the mesh | `er mesh lock <server>` |
 	| Reopen public SSH | `er mesh unlock <server>` |
+	| Add or replace a tunnel's pre-shared key | `er mesh rotate-psk <server>` |
+
+??? abstract "Sandbox Hosts"
+
+	A sandbox host runs AI agent sandboxes. See [Set Up a Sandbox Host](../servers/sandbox-host.md).
+
+	| Task | Command |
+	| --- | --- |
+	| Link the sandbox image pull credential | `er link ghcr --username <github-user>` |
+	| Check the pull credential | `er link ghcr --status` |
+	| Create a sandbox host on Hetzner | `er server create <name> hetzner --role sandboxhost` |
+	| Initialize a sandbox host | `er server init <name> --username <user> --role sandboxhost` |
+	| Link a host to its consumer | `er sandbox link <server> --url wss://<host>/<path>` |
+	| Link to a consumer on this machine (over the mesh) | `er sandbox link <server> --url ws://localhost:<port>/<path>` |
+	| Print the host's fingerprint line again | `er sandbox link <server> --show` |
+	| Replace the host's secret | `er sandbox link <server> --rotate-secret` |
+	| Set a daemon secret (hidden prompt) | `er sandbox secret set <server> <NAME>` |
+	| List daemon secret names | `er sandbox secret list <server>` |
+	| Delete a daemon secret | `er sandbox secret delete <server> <NAME>` |
