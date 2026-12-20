@@ -1,6 +1,6 @@
 ---
 title: AI agent sandboxes — somewhere safe for your product's AI agents to run
-description: EasyRunner is adding AI agent sandboxes — isolated, disposable environments for the AI agents inside your product, custom ones included, running on infrastructure you own.
+description: EasyRunner AI agent sandboxes — isolated, disposable environments for the AI agents inside your product, custom ones included, running on infrastructure you own.
 social:
   cards_layout_options:
     title: Your AI agents need somewhere isolated to run. Not next to your production app.
@@ -8,10 +8,12 @@ social:
 
 # Your AI agents need somewhere isolated to run. Not next to your production app.
 
-**AI agent sandboxes** are isolated, disposable environments for the agents inside your product — any agent: Claude Code CLI, Codex CLI, or the ones you built yourself. Every tool call, shell command, and line of generated code runs in a container, not on your app server. And it's all on infrastructure you own, on the same predictable bill as everything else you run.
+**AI agent sandboxes** are isolated, disposable environments for the agents inside your product. Claude Code CLI runs today; Codex CLI and the agents you built yourself are *coming soon*. Every tool call, shell command, and line of generated code runs in a container, not on your app server. And it's all on infrastructure you own, on the same predictable bill as everything else you run.
 
-!!! warning "In development — not available yet"
-    This page describes what we're building and why, ahead of shipping it, so you can tell us early if we're building the wrong thing. There's no release date yet, and nothing here is a feature you can use today.
+!!! info "Early release"
+    The first release is out: you can set up a sandbox host on a server you own and connect it to your application today. See [Set Up a Sandbox Host](user-docs/servers/sandbox-host.md).
+
+    This page describes where sandboxes are headed as well as what works now. Anything not built yet is marked :material-clock-outline: **Coming soon**, and [Where this is today](#where-this-is-today) lists both sides in one place.
 
     If you're putting agents into a product right now, there are [design partner slots open](#want-to-be-a-design-partner) — early builds, a direct line, and a say in what this becomes.
 
@@ -49,6 +51,9 @@ That isn't a prompt-engineering problem, and a better system prompt won't close 
 ## What teams need them for
 
 Not just coding agents. Anywhere a model decides what actually runs:
+
+!!! note ":material-clock-outline: Coming soon for agents other than Claude Code"
+    Today a sandbox runs Claude Code CLI, which covers coding agents on real repos and any task you can hand to Claude Code. The use cases below that need a custom agent of your own are coming soon.
 
 <div class="grid cards" markdown>
 
@@ -94,9 +99,14 @@ Not just coding agents. Anywhere a model decides what actually runs:
 
 Four things matter. Everything else is detail — and whichever one you skip is the one that bites.
 
+Each one below carries a status line: :material-check-circle: **Available now** for what the current release does, and :material-clock-outline: **Coming soon** for what it does not do yet.
+
 ### 1. Strong isolation
 
 The boundary *is* the product: a sandbox that leaks isn't a weak sandbox, it isn't a sandbox. It's also **the answer you want ready when a serious buyer asks how you keep tenants apart**.
+
+:material-check-circle: **Available now:** every session runs in its own container, with its own filesystem, its own processes, and its own network position. Sessions do not share a working directory.<br>
+:material-clock-outline: **Coming soon:** blocking a sandbox from reaching named parts of your own network, and a stronger microVM boundary as an alternative to containers.
 
 ??? note "What the boundary has to cover"
 
@@ -107,6 +117,9 @@ The boundary *is* the product: a sandbox that leaks isn't a weak sandbox, it isn
 ### 2. Fast, resettable lifecycle
 
 Every session gets its own sandbox, and creating one has to be cheap enough that you never think twice about it. **A sandbox that's expensive to create is a sandbox you'll be tempted to reuse.**
+
+:material-check-circle: **Available now:** one sandbox per session, restart the agent inside it, or throw the sandbox away and rebuild a clean one while the conversation carries on.<br>
+:material-clock-outline: **Coming soon:** starting from a prepared snapshot, forking a sandbox mid-run, rewinding to an earlier point, and a wall-clock ceiling on every run.
 
 ??? note "Why speed is a security property — and where forks come in"
 
@@ -120,6 +133,9 @@ Every session gets its own sandbox, and creating one has to be cheap enough that
 
 Least privilege, applied to a process whose next move you can't predict — starting with **secrets available to the process at runtime but never to the model**.
 
+:material-check-circle: **Available now:** outbound traffic from a sandbox host is limited to DNS, HTTP, and HTTPS; the host accepts no inbound web traffic; each session sees only its own working directory; and credentials are scrubbed from the daemon's logs.<br>
+:material-clock-outline: **Coming soon:** egress allowed per destination, secrets the process can use but the model can never read, and CPU, memory, and disk budgets per sandbox.
+
 ??? note "Egress, filesystem, and resource budget"
 
     Network egress allowed **by exception, not by default**, so an injected agent reaches the destinations you named and nothing else.
@@ -129,6 +145,9 @@ Least privilege, applied to a process whose next move you can't predict — star
 ### 4. Observability
 
 Agents are non-deterministic, so *what just happened?* is a question you will ask, and the answer can't be a shrug.
+
+:material-check-circle: **Available now:** everything the agent does in a session is streamed to your application as events, so your app holds the full transcript; `er server status` and `er server doctor` report the state of the host.<br>
+:material-clock-outline: **Coming soon:** an EasyRunner-side audit trail of what each sandbox ran and which destinations it reached.
 
 ??? note "What the record has to contain"
 
@@ -166,15 +185,26 @@ None of that is novel. It's just a week of security work per team, repeated by e
 
 ## Where this is today
 
-We'd rather publish this early and be corrected than ship a sandbox shaped by guesswork.
+The first release is out, and it does not do everything on this page yet. Here is the honest split.
 
-!!! success "Settled"
-    All four pillars above are non-negotiable. Specifically:
+!!! success "Available now"
+    - **Sandbox hosts on a server you own.** Set one up with `er` and connect it to your application. See [Set Up a Sandbox Host](user-docs/servers/sandbox-host.md).
+    - **One container per session.** Its own filesystem, processes, and network position. Destroy it and rebuild a clean one at any time.
+    - **Claude Code CLI** as the agent.
+    - **A closed host.** No inbound web ports; outbound limited to DNS, HTTP, and HTTPS.
+    - **A full transcript of every session**, streamed to your application.
+    - **Pricing** the way everything else here is priced. We are not building a metered sandbox product.
 
-    - **Isolation and lifecycle.** One sandbox per session, destroyed when the session ends. No reuse, no recycling.
-    - **Capability control.** Default-deny egress, allowed by exception — the same posture as the rest of EasyRunner. Secrets reach the process, never the model, never the transcript.
-    - **Observability.** What ran and what it reached, recorded the way EasyRunner already records [app operations](user-docs/reference/audit.md).
-    - **Pricing.** The way everything else here is priced. We are not building a metered sandbox product.
+!!! abstract ":material-clock-outline: Coming soon"
+    All four pillars above are non-negotiable, and these are the parts still to build:
+
+    - **Other agents.** Codex CLI and custom agents.
+    - **Stronger isolation.** A microVM option alongside containers.
+    - **Snapshots, forks, and rewind**, and a wall-clock ceiling on every run.
+    - **Egress by exception.** Default-deny outbound traffic with named destinations allowed, the same posture as the rest of EasyRunner.
+    - **Secrets that reach the process, never the model, never the transcript.**
+    - **Resource budgets.** CPU, memory, and disk limits per sandbox.
+    - **An audit trail** of what ran and what it reached, recorded the way EasyRunner already records [app operations](user-docs/reference/audit.md).
 
 ### Want to be a design partner?
 

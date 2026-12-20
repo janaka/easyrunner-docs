@@ -34,6 +34,7 @@ EasyRunner builds a **hub-and-spoke** WireGuard network. Your machine (the CLI) 
 | Server mesh IPs | Assigned from `10.99.0.1` upward as servers join |
 | Transport | WireGuard over UDP port `51820` |
 | Local interface | `wg0` |
+| Extra encryption layer | A pre-shared key per server, for [post-quantum resistance](#post-quantum-resistance) |
 
 Once a server is locked, EasyRunner automatically routes its SSH commands (`er app deploy`, `er app logs`, etc.) over the server's mesh IP. You do not change how you run commands.
 
@@ -71,6 +72,7 @@ Joining a registered server does several things for you:
 
 - Installs and starts WireGuard on the server.
 - Adds the server as a peer on your local `wg0` interface and assigns it a mesh IP.
+- Generates a [pre-shared key](#post-quantum-resistance) for the tunnel, stores it in the secrets vault, and sets it on both ends.
 - Opens UDP `51820` on the server's host firewall **and** on the cloud-provider firewall. For Hetzner, EasyRunner reconciles the cloud firewall automatically (best-effort; it warns if it can't, for example when no Hetzner link is present).
 
 !!! tip "Backfilling firewall rules"
@@ -83,8 +85,11 @@ er mesh status   # (1)!
 er mesh doctor   # (2)!
 ```
 
-1. Lists the mesh subnet, listen port, and every peer with its mesh IP, endpoint, and key. Your machine (the hub) is shown first.
-2. Diagnoses mesh health: `wireguard-tools` installed, mesh initialized, interface up, stored config in sync with the live interface, and — per peer — that a route is installed and a handshake was seen recently.
+1. Lists the mesh subnet, listen port, and every peer with its mesh IP, endpoint, key, and an **SSH locked** column (`yes` / `no`). Your machine (the hub) is shown first.
+2. Diagnoses mesh health: `wireguard-tools` installed, mesh initialized, interface up, stored config in sync with the live interface, and — per peer — that a route is installed, a handshake was seen recently, and the tunnel has a pre-shared key. It also notes, as a warning rather than a failure, any server whose SSH is still reachable on its public IP.
+
+!!! info "SSH locked shows what EasyRunner recorded"
+    The **SSH locked** column and the matching doctor check report what EasyRunner recorded when you ran `er mesh lock` / `er mesh unlock`. They are not a live read of the server's firewall.
 
 Confirm the tunnel is healthy with `er mesh status` and that you can reach the server over its mesh IP **before** locking SSH down.
 
@@ -108,6 +113,26 @@ er mesh unlock my-server
 ```
 
 Use this when you need public SSH back — for example before rotating keys or decommissioning the mesh on that server. While the lockdown is in force this command reaches the server over the mesh IP, so a healthy tunnel is required.
+
+## Post-Quantum Resistance
+
+WireGuard's normal key exchange could, in theory, be broken by a future quantum computer. Someone who records your mesh traffic today could then decrypt it later. A **pre-shared key** (a second secret both ends already hold) closes that gap, so recorded traffic stays private.
+
+- Servers joined with `er mesh join` on v0.74 or later get a pre-shared key automatically.
+- Servers joined with an older version have none. `er mesh doctor` fails for them with *no pre-shared key — tunnel is not post-quantum resistant*.
+
+Give an existing tunnel a key, or replace the one it has:
+
+```bash
+er mesh rotate-psk my-server
+```
+
+The tunnel stays up while the key changes. The command waits for the next WireGuard handshake to confirm the new key works, which can take a couple of minutes.
+
+!!! success "Safe on a locked server"
+    If the handshake with the new key is not confirmed, the server restores its previous configuration by itself. A half-applied key change cannot cut you off from a server whose SSH is locked to the mesh.
+
+Pre-shared keys live in the secrets vault and are included in [control-plane backups](../setup/backup-restore.md), alongside the WireGuard private keys.
 
 ## If the Tunnel Breaks While Locked
 
@@ -157,5 +182,6 @@ Then SSH back in over the public IP and run `er mesh unlock my-server` from the 
 | Show status and peers | `er mesh status` |
 | Diagnose mesh health | `er mesh doctor` |
 | Lock / unlock SSH | `er mesh lock <server>` / `er mesh unlock <server>` |
+| Add or replace a tunnel's pre-shared key | `er mesh rotate-psk <server>` |
 
 See the [CLI Command Reference](../reference/commands.md) for the full command list.

@@ -6,8 +6,8 @@ Use this path when you want EasyRunner to create and register a Hetzner Cloud se
 
 ```bash
 er link hetzner default --api-key <hetzner-api-token>
-er server create my-server hetzner
-er server init my-server --username root
+er server create my-server hetzner --role webapphost
+er server init my-server --username root --role webapphost
 er server doctor my-server
 ```
 

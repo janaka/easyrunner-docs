@@ -36,15 +36,15 @@ er setup --mode server                             # (5)!
 === "New Hetzner server"
 
     ```bash
-    er link hetzner default --api-key <hetzner-api-token>  # (1)!
-    er server create my-first-server hetzner               # (2)!
-    er server init my-first-server --username root          # (3)!
-    er server doctor my-first-server                       # (4)!
+    er link hetzner default --api-key <hetzner-api-token>              # (1)!
+    er server create my-first-server hetzner --role webapphost         # (2)!
+    er server init my-first-server --username root --role webapphost   # (3)!
+    er server doctor my-first-server                                   # (4)!
     ```
 
     1. Stores a Hetzner API token in your keyring.
-    2. Creates and registers a Hetzner server.
-    3. Installs the EasyRunner web-host stack.
+    2. Creates and registers a Hetzner server. `--role` is required: `webapphost` is the role for hosting web apps.
+    3. Installs the EasyRunner web-host stack. Repeat the same `--role` you gave `create`.
     4. Runs health-check diagnostics on the web host.
 
     !!! info "What happens"
@@ -53,15 +53,15 @@ er setup --mode server                             # (5)!
 === "Existing Ubuntu server"
 
     ```bash
-    er server add my-first-server <server-ip>        # (1)!
-    er server show-ssh-key my-first-server           # (2)!
-    er server init my-first-server --username root   # (3)!
-    er server doctor my-first-server                 # (4)!
+    er server add my-first-server <server-ip>                          # (1)!
+    er server show-ssh-key my-first-server                             # (2)!
+    er server init my-first-server --username root --role webapphost   # (3)!
+    er server doctor my-first-server                                   # (4)!
     ```
 
     1. Registers the Ubuntu server in EasyRunner and creates a dedicated SSH key.
     2. Prints the public key. Add it to `authorized_keys` or your provider's SSH-key UI before initialization.
-    3. Installs the EasyRunner web-host stack.
+    3. Installs the EasyRunner web-host stack. `--role` is required: `webapphost` is the role for hosting web apps.
     4. Runs health-check diagnostics on the web host.
 
     !!! info "What happens"

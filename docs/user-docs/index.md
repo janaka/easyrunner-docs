@@ -70,12 +70,12 @@ The main split happens when you prepare a web host:
 ```text
 Need a server?
 ├── Let EasyRunner create one on Hetzner
-│   └── er link hetzner ... + er server create <name> hetzner
+│   └── er link hetzner ... + er server create <name> hetzner --role webapphost
 └── Bring an existing Ubuntu server
     └── er server add <name> <ip> + authorize the generated SSH key
 
 Both paths converge at:
-└── er server init <name> --username <user>
+└── er server init <name> --username <user> --role webapphost
 ```
 
 !!! tip "New to EasyRunner?"

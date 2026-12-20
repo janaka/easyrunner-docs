@@ -62,6 +62,24 @@ Install/setup -> license/link -> SSH/server init -> DNS/HTTPS -> deploy -> runti
     er server ssh-connect-test my-server --username root
     ```
 
+??? question "`er server init` or `er server create` says `--role` is missing"
+    `--role` is required and has no default. For a server that hosts web apps:
+
+    ```bash
+    er server create my-server hetzner --role webapphost
+    er server init my-server --username root --role webapphost
+    ```
+
+    `init` must use the same role `create` was given.
+
+??? question "`er server init` refuses and points at `er server upgrade`"
+    The server was set up by a different EasyRunner release. `init` only repairs a server against the configuration it already has. Preview and apply the newer configuration with:
+
+    ```bash
+    er server upgrade my-server --dry-run
+    er server upgrade my-server
+    ```
+
 ??? question "Server health checks fail"
     Re-run the diagnostics and inspect server logs:
 
@@ -70,7 +88,7 @@ Install/setup -> license/link -> SSH/server init -> DNS/HTTPS -> deploy -> runti
     er server logs my-server --lines 200
     ```
 
-    Add `--fix` to attempt automatic remediation where supported.
+    To repair a failing check, re-run `er server init my-server --role webapphost`. It only changes what is missing or wrong.
 
 ## DNS and HTTPS
 
@@ -111,6 +129,21 @@ Install/setup -> license/link -> SSH/server init -> DNS/HTTPS -> deploy -> runti
     er app secret set my-app EASYRUNNER_GHCR_PAT
     ```
 
+??? question "App lost its secrets or fails to start after upgrading to v0.75"
+    From v0.75, a service only receives the app secrets it **declares**. Check the deploy output for a "no service declares it" warning, then add a value-less `environment:` entry for each secret under every service that needs it:
+
+    ```yaml
+    services:
+      web:
+        environment:
+          DATABASE_URL:
+    ```
+
+    Redeploy afterwards. For Flow B, re-run `er app update-details --compose-file ...` first. See [Declare Secrets per Service](../apps/secrets.md#declare-secrets-per-service).
+
+??? question "A service did not restart on redeploy"
+    That is expected when nothing about it changed. A redeploy only restarts services whose image, configuration, or declared secrets changed. To restart everything, run `er app restart my-app my-server`. See [What Restarts on Redeploy](../apps/operations.md#what-restarts-on-redeploy).
+
 ## Runtime
 
 ??? question "App is deployed but not responding"
@@ -144,6 +177,22 @@ Install/setup -> license/link -> SSH/server init -> DNS/HTTPS -> deploy -> runti
     er mesh up
     er mesh doctor
     ```
+
+??? question "`er mesh doctor` reports no pre-shared key"
+    The server was joined to the mesh before pre-shared keys existed. Give its tunnel one in place (the tunnel stays up, and it is safe on a locked server):
+
+    ```bash
+    er mesh rotate-psk my-server
+    ```
+
+    If the server already has a key and the check still fails, the local interface was brought up by an older CLI version. Bring it up again with the current one:
+
+    ```bash
+    er mesh down
+    er mesh up
+    ```
+
+    See [Post-Quantum Resistance](../servers/mesh.md#post-quantum-resistance).
 
 ??? question "A peer handshake is stale or a locked server is unreachable"
     Diagnose the mesh, then confirm UDP `51820` is open in the cloud-provider firewall:

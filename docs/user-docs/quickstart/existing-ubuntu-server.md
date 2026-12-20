@@ -21,7 +21,7 @@ Add the printed public key to the server. For example, add it to `~/.ssh/authori
 Then initialize and check it:
 
 ```bash
-er server init my-server --username root
+er server init my-server --username root --role webapphost
 er server doctor my-server
 ```
 
