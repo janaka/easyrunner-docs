@@ -1372,6 +1372,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../servers/sandbox-host/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set Up a Sandbox Host
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1712,6 +1740,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Redeploy">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-restarts-on-redeploy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What Restarts on Redeploy
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -2782,6 +2827,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Redeploy">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-restarts-on-redeploy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What Restarts on Redeploy
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2843,13 +2905,59 @@ every app on a host at once. See <a href="../../servers/operations/#health-and-s
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>er<span class="w"> </span>app<span class="w"> </span>start<span class="w"> </span>my-app<span class="w"> </span>my-server
 </span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>er<span class="w"> </span>app<span class="w"> </span>restart<span class="w"> </span>my-app<span class="w"> </span>my-server
 </span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>er app start</code></td>
+<td>Starts services that are stopped. It never restarts a service that is already running, and reports what it did per service.</td>
+</tr>
+<tr>
+<td><code>er app stop</code></td>
+<td>Stops every service in the app.</td>
+</tr>
+<tr>
+<td><code>er app restart</code></td>
+<td>Stops then starts <strong>every</strong> service. Use this when you want to bounce the whole app.</td>
+</tr>
+</tbody>
+</table>
 <h2 id="redeploy">Redeploy</h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>er<span class="w"> </span>app<span class="w"> </span>deploy<span class="w"> </span>my-app<span class="w"> </span>my-server
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>er<span class="w"> </span>app<span class="w"> </span>deploy<span class="w"> </span>my-app<span class="w"> </span>my-server<span class="w"> </span>--branch<span class="w"> </span>main
 </span></code></pre></div>
 <p>Flow A can use <code>--branch</code>. Flow B deploys the stored image references and ignores branch selection.</p>
+<p>If a deploy fails, <code>er app deploy</code> says so and exits with a non-zero status, so scripts and CI jobs can detect the failure.</p>
+<h3 id="what-restarts-on-redeploy">What Restarts on Redeploy</h3>
+<p>A redeploy only restarts a running service when something about it actually changed:</p>
+<ul>
+<li>its <strong>image</strong> changed (EasyRunner compares the real image contents, so a moving tag like <code>:latest</code> is handled), or</li>
+<li>its <strong>configuration</strong> changed (environment variables, volumes, ports, labels, domains, and so on), or</li>
+<li>a <strong>secret it declares</strong> was added, removed, or given a new value.</li>
+</ul>
+<p>Everything else keeps running. Shipping a new version of your web service no longer restarts its database or cache.</p>
+<p>The deploy output tells you what happened to each service:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>   ⏸  db: unchanged, left running
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>   🔄 web: image changed, restarted
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>   🔄 worker: restarted because web restarted
+</span></code></pre></div>
+<p>A few details:</p>
+<ul>
+<li><strong>Dependents restart too.</strong> If service B lists service A under <code>depends_on</code>, restarting A also restarts B. Restarting the app never touches the database, but restarting the database restarts the app that depends on it.</li>
+<li><strong>Stopped services are started.</strong></li>
+<li><strong>There is no force-restart flag on deploy.</strong> To restart everything, use <code>er app restart</code>.</li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">First deploy after upgrading to v0.75</p>
+<p>The first deploy after you upgrade the CLI restarts every service once. After that, only changed services restart.</p>
+</div>
 <h2 id="remove">Remove</h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>er<span class="w"> </span>app<span class="w"> </span>remove<span class="w"> </span>my-app<span class="w"> </span>my-server
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>er<span class="w"> </span>app<span class="w"> </span>remove<span class="w"> </span>my-app<span class="w"> </span>my-server
 </span></code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Data and volumes</p>

@@ -1368,6 +1368,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#safe-to-re-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Safe to Re-Run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#check-the-setup" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1441,6 +1452,34 @@
     
   
     Secure Access (Mesh VPN)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sandbox-host/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set Up a Sandbox Host
   
 
     
@@ -2730,6 +2769,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#safe-to-re-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Safe to Re-Run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#check-the-setup" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2770,8 +2820,9 @@
 
 <h1 id="initialize-a-web-host">Initialize a Web Host</h1>
 <p>After a server is created or registered, initialize it with EasyRunner.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>er<span class="w"> </span>server<span class="w"> </span>init<span class="w"> </span>my-server<span class="w"> </span>--username<span class="w"> </span>root
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>er<span class="w"> </span>server<span class="w"> </span>init<span class="w"> </span>my-server<span class="w"> </span>--username<span class="w"> </span>root<span class="w"> </span>--role<span class="w"> </span>webapphost
 </span></code></pre></div>
+<p><code>--role</code> is required and has no default. <code>webapphost</code> is the role for hosting web apps. If the server was made with <code>er server create</code>, use the same role you gave <code>create</code>. A server's role cannot be changed after initialization. See <a href="../../concepts/server-provisioning/#what-initialization-does">server roles</a>.</p>
 <h2 id="what-initialization-prepares">What Initialization Prepares</h2>
 <ul>
 <li>Dedicated EasyRunner operational user</li>
@@ -2781,10 +2832,17 @@
 <li>Systemd user services for app lifecycle</li>
 <li>Supporting network configuration for app containers</li>
 </ul>
+<div class="admonition success">
+<p class="admonition-title">The Caddy image is pinned by digest</p>
+<p>A container image <strong>tag</strong> like <code>caddy:2-alpine</code> is a label the registry can point at different contents over time. A <strong>digest</strong> is a fingerprint of the exact image contents. EasyRunner installs Caddy by digest, so every server runs exactly the image that shipped with your EasyRunner release, and a hijacked or tampered tag cannot reach your server. New pins arrive with new EasyRunner releases and are applied by <a href="../operations/#upgrade-a-server"><code>er server upgrade</code></a>.</p>
+</div>
+<h2 id="safe-to-re-run">Safe to Re-Run</h2>
+<p><code>er server init</code> checks each part of the server before touching it and only changes what is missing or wrong. Running it again on a healthy server changes nothing, so it doubles as a <strong>repair</strong> command.</p>
+<p><code>init</code> repairs a server against the configuration it was set up with. It does not move the server to a newer configuration: if the server was set up by a different EasyRunner release, <code>init</code> stops and points you at <a href="../operations/#upgrade-a-server"><code>er server upgrade</code></a>. A failed <code>init</code> exits with a non-zero status, so scripts can detect it.</p>
 <h2 id="check-the-setup">Check the Setup</h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>er<span class="w"> </span>server<span class="w"> </span>doctor<span class="w"> </span>my-server
 </span></code></pre></div>
-<p><code>er server doctor</code> runs health-check diagnostics on the web host (Podman, Caddy, the EasyRunner user, firewall rules, and more) and reports pass/fail for each. Add <code>--fix</code> to attempt automatic remediation where supported.</p>
+<p><code>er server doctor</code> runs health-check diagnostics on the web host (Podman, Caddy, the EasyRunner user, firewall rules, and more) and reports pass/fail for each. To repair a failing check, re-run <code>er server init</code> with the same role. (<code>er server doctor --fix</code> is accepted, but no server check has an automatic fix yet.)</p>
 <p>If checks fail, verify SSH first:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>er<span class="w"> </span>server<span class="w"> </span>ssh-connect-test<span class="w"> </span>my-server<span class="w"> </span>--username<span class="w"> </span>root
 </span></code></pre></div>

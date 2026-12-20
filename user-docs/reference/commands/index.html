@@ -1372,6 +1372,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../servers/sandbox-host/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set Up a Sandbox Host
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2755,6 +2783,10 @@
 <td><code>er link cloudflare &lt;account&gt; --api-token &lt;token&gt;</code></td>
 </tr>
 <tr>
+<td>Link GHCR pull credential (sandbox hosts)</td>
+<td><code>er link ghcr --username &lt;github-user&gt;</code></td>
+</tr>
+<tr>
 <td>List linked accounts on macOS</td>
 <td><code>er link list</code></td>
 </tr>
@@ -2779,6 +2811,7 @@
 </details>
 <details class="abstract" open="open">
 <summary>Servers</summary>
+<p><code>--role</code> is required on <code>create</code> and <code>init</code>. Use <code>webapphost</code> for a server that hosts web apps, or <code>sandboxhost</code> for a <a href="../../servers/sandbox-host/">sandbox host</a>.</p>
 <table>
 <thead>
 <tr>
@@ -2793,7 +2826,19 @@
 </tr>
 <tr>
 <td>Create Hetzner server</td>
-<td><code>er server create &lt;name&gt; hetzner</code></td>
+<td><code>er server create &lt;name&gt; hetzner --role webapphost</code></td>
+</tr>
+<tr>
+<td>Create with a size, location, and Hetzner project</td>
+<td><code>er server create &lt;name&gt; hetzner --role webapphost --type &lt;type&gt; --location &lt;location&gt; --link &lt;link-name&gt;</code></td>
+</tr>
+<tr>
+<td>Delete a Hetzner server</td>
+<td><code>er server delete &lt;name&gt; hetzner</code></td>
+</tr>
+<tr>
+<td>List servers (role, config status, last init)</td>
+<td><code>er server list</code></td>
 </tr>
 <tr>
 <td>Show generated SSH key</td>
@@ -2804,16 +2849,20 @@
 <td><code>er server ssh-connect-test &lt;name&gt; --username &lt;user&gt;</code></td>
 </tr>
 <tr>
-<td>Initialize web host</td>
-<td><code>er server init &lt;name&gt; --username &lt;user&gt;</code></td>
+<td>Initialize or repair a web host</td>
+<td><code>er server init &lt;name&gt; --username &lt;user&gt; --role webapphost</code></td>
+</tr>
+<tr>
+<td>Preview a server upgrade</td>
+<td><code>er server upgrade &lt;name&gt; --dry-run</code></td>
+</tr>
+<tr>
+<td>Upgrade server configuration</td>
+<td><code>er server upgrade &lt;name&gt;</code></td>
 </tr>
 <tr>
 <td>Run health diagnostics</td>
 <td><code>er server doctor &lt;name&gt;</code></td>
-</tr>
-<tr>
-<td>Auto-fix server issues</td>
-<td><code>er server doctor &lt;name&gt; --fix</code></td>
 </tr>
 <tr>
 <td>Show operational status</td>
@@ -3089,6 +3138,68 @@
 <tr>
 <td>Reopen public SSH</td>
 <td><code>er mesh unlock &lt;server&gt;</code></td>
+</tr>
+<tr>
+<td>Add or replace a tunnel's pre-shared key</td>
+<td><code>er mesh rotate-psk &lt;server&gt;</code></td>
+</tr>
+</tbody>
+</table>
+</details>
+<details class="abstract">
+<summary>Sandbox Hosts</summary>
+<p>A sandbox host runs AI agent sandboxes. See <a href="../../servers/sandbox-host/">Set Up a Sandbox Host</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Link the sandbox image pull credential</td>
+<td><code>er link ghcr --username &lt;github-user&gt;</code></td>
+</tr>
+<tr>
+<td>Check the pull credential</td>
+<td><code>er link ghcr --status</code></td>
+</tr>
+<tr>
+<td>Create a sandbox host on Hetzner</td>
+<td><code>er server create &lt;name&gt; hetzner --role sandboxhost</code></td>
+</tr>
+<tr>
+<td>Initialize a sandbox host</td>
+<td><code>er server init &lt;name&gt; --username &lt;user&gt; --role sandboxhost</code></td>
+</tr>
+<tr>
+<td>Link a host to its consumer</td>
+<td><code>er sandbox link &lt;server&gt; --url wss://&lt;host&gt;/&lt;path&gt;</code></td>
+</tr>
+<tr>
+<td>Link to a consumer on this machine (over the mesh)</td>
+<td><code>er sandbox link &lt;server&gt; --url ws://localhost:&lt;port&gt;/&lt;path&gt;</code></td>
+</tr>
+<tr>
+<td>Print the host's fingerprint line again</td>
+<td><code>er sandbox link &lt;server&gt; --show</code></td>
+</tr>
+<tr>
+<td>Replace the host's secret</td>
+<td><code>er sandbox link &lt;server&gt; --rotate-secret</code></td>
+</tr>
+<tr>
+<td>Set a daemon secret (hidden prompt)</td>
+<td><code>er sandbox secret set &lt;server&gt; &lt;NAME&gt;</code></td>
+</tr>
+<tr>
+<td>List daemon secret names</td>
+<td><code>er sandbox secret list &lt;server&gt;</code></td>
+</tr>
+<tr>
+<td>Delete a daemon secret</td>
+<td><code>er sandbox secret delete &lt;server&gt; &lt;NAME&gt;</code></td>
 </tr>
 </tbody>
 </table>

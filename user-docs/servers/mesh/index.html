@@ -16,7 +16,7 @@
         <link rel="prev" href="../operations/">
       
       
-        <link rel="next" href="../../apps/add-app/">
+        <link rel="next" href="../sandbox-host/">
       
       
         
@@ -1501,6 +1501,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#post-quantum-resistance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Post-Quantum Resistance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#if-the-tunnel-breaks-while-locked" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1537,6 +1548,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sandbox-host/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set Up a Sandbox Host
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2895,6 +2934,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#post-quantum-resistance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Post-Quantum Resistance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#if-the-tunnel-breaks-while-locked" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2997,6 +3047,10 @@
 <td>Local interface</td>
 <td><code>wg0</code></td>
 </tr>
+<tr>
+<td>Extra encryption layer</td>
+<td>A pre-shared key per server, for <a href="#post-quantum-resistance">post-quantum resistance</a></td>
+</tr>
 </tbody>
 </table>
 <p>Once a server is locked, EasyRunner automatically routes its SSH commands (<code>er app deploy</code>, <code>er app logs</code>, etc.) over the server's mesh IP. You do not change how you run commands.</p>
@@ -3022,6 +3076,7 @@
 <ul>
 <li>Installs and starts WireGuard on the server.</li>
 <li>Adds the server as a peer on your local <code>wg0</code> interface and assigns it a mesh IP.</li>
+<li>Generates a <a href="#post-quantum-resistance">pre-shared key</a> for the tunnel, stores it in the secrets vault, and sets it on both ends.</li>
 <li>Opens UDP <code>51820</code> on the server's host firewall <strong>and</strong> on the cloud-provider firewall. For Hetzner, EasyRunner reconciles the cloud firewall automatically (best-effort; it warns if it can't, for example when no Hetzner link is present).</li>
 </ul>
 <div class="admonition tip">
@@ -3033,9 +3088,13 @@
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>er<span class="w"> </span>mesh<span class="w"> </span>doctor<span class="w">   </span><span class="c1"># (2)!</span>
 </span></code></pre></div>
 <ol>
-<li>Lists the mesh subnet, listen port, and every peer with its mesh IP, endpoint, and key. Your machine (the hub) is shown first.</li>
-<li>Diagnoses mesh health: <code>wireguard-tools</code> installed, mesh initialized, interface up, stored config in sync with the live interface, and — per peer — that a route is installed and a handshake was seen recently.</li>
+<li>Lists the mesh subnet, listen port, and every peer with its mesh IP, endpoint, key, and an <strong>SSH locked</strong> column (<code>yes</code> / <code>no</code>). Your machine (the hub) is shown first.</li>
+<li>Diagnoses mesh health: <code>wireguard-tools</code> installed, mesh initialized, interface up, stored config in sync with the live interface, and — per peer — that a route is installed, a handshake was seen recently, and the tunnel has a pre-shared key. It also notes, as a warning rather than a failure, any server whose SSH is still reachable on its public IP.</li>
 </ol>
+<div class="admonition info">
+<p class="admonition-title">SSH locked shows what EasyRunner recorded</p>
+<p>The <strong>SSH locked</strong> column and the matching doctor check report what EasyRunner recorded when you ran <code>er mesh lock</code> / <code>er mesh unlock</code>. They are not a live read of the server's firewall.</p>
+</div>
 <p>Confirm the tunnel is healthy with <code>er mesh status</code> and that you can reach the server over its mesh IP <strong>before</strong> locking SSH down.</p>
 <h2 id="4-lock-ssh-to-the-mesh">4. Lock SSH to the Mesh</h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>er<span class="w"> </span>mesh<span class="w"> </span>lock<span class="w"> </span>my-server
@@ -3050,10 +3109,25 @@
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>er<span class="w"> </span>mesh<span class="w"> </span>unlock<span class="w"> </span>my-server
 </span></code></pre></div>
 <p>Use this when you need public SSH back — for example before rotating keys or decommissioning the mesh on that server. While the lockdown is in force this command reaches the server over the mesh IP, so a healthy tunnel is required.</p>
+<h2 id="post-quantum-resistance">Post-Quantum Resistance</h2>
+<p>WireGuard's normal key exchange could, in theory, be broken by a future quantum computer. Someone who records your mesh traffic today could then decrypt it later. A <strong>pre-shared key</strong> (a second secret both ends already hold) closes that gap, so recorded traffic stays private.</p>
+<ul>
+<li>Servers joined with <code>er mesh join</code> on v0.74 or later get a pre-shared key automatically.</li>
+<li>Servers joined with an older version have none. <code>er mesh doctor</code> fails for them with <em>no pre-shared key — tunnel is not post-quantum resistant</em>.</li>
+</ul>
+<p>Give an existing tunnel a key, or replace the one it has:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>er<span class="w"> </span>mesh<span class="w"> </span>rotate-psk<span class="w"> </span>my-server
+</span></code></pre></div>
+<p>The tunnel stays up while the key changes. The command waits for the next WireGuard handshake to confirm the new key works, which can take a couple of minutes.</p>
+<div class="admonition success">
+<p class="admonition-title">Safe on a locked server</p>
+<p>If the handshake with the new key is not confirmed, the server restores its previous configuration by itself. A half-applied key change cannot cut you off from a server whose SSH is locked to the mesh.</p>
+</div>
+<p>Pre-shared keys live in the secrets vault and are included in <a href="../../setup/backup-restore/">control-plane backups</a>, alongside the WireGuard private keys.</p>
 <h2 id="if-the-tunnel-breaks-while-locked">If the Tunnel Breaks While Locked</h2>
 <p>The dead-man's switch from <code>er mesh lock</code> reverts the firewall automatically if no handshake is observed within the freshness window. If you need access sooner, open a root shell through your VPS provider's web console / VNC and run:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>iptables<span class="w"> </span>-A<span class="w"> </span>INPUT<span class="w"> </span>-p<span class="w"> </span>tcp<span class="w"> </span>--dport<span class="w"> </span><span class="m">22</span><span class="w"> </span>-j<span class="w"> </span>ACCEPT
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>iptables<span class="w"> </span>-D<span class="w"> </span>INPUT<span class="w"> </span>-i<span class="w"> </span>wg0<span class="w"> </span>-p<span class="w"> </span>tcp<span class="w"> </span>--dport<span class="w"> </span><span class="m">22</span><span class="w"> </span>-j<span class="w"> </span>ACCEPT
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>iptables<span class="w"> </span>-A<span class="w"> </span>INPUT<span class="w"> </span>-p<span class="w"> </span>tcp<span class="w"> </span>--dport<span class="w"> </span><span class="m">22</span><span class="w"> </span>-j<span class="w"> </span>ACCEPT
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>iptables<span class="w"> </span>-D<span class="w"> </span>INPUT<span class="w"> </span>-i<span class="w"> </span>wg0<span class="w"> </span>-p<span class="w"> </span>tcp<span class="w"> </span>--dport<span class="w"> </span><span class="m">22</span><span class="w"> </span>-j<span class="w"> </span>ACCEPT
 </span></code></pre></div>
 <p>Then SSH back in over the public IP and run <code>er mesh unlock my-server</code> from the CLI to clear the local lockdown state.</p>
 <h2 id="day-to-day">Day-to-Day</h2>
@@ -3061,17 +3135,17 @@
 <div class="tabbed-content">
 <div class="tabbed-block">
 <p>macOS does not persist the WireGuard interface across reboots or sleep/wake cycles. The mesh does not auto-start after those events; this is by design as ER doesn't implement functionality yet to make this happen. If you cannot connect to your server and <code>er mesh doctor</code> reports the interface is down, bring it back up manually:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>er<span class="w"> </span>mesh<span class="w"> </span>up
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>er<span class="w"> </span>mesh<span class="w"> </span>up
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
 <p>Bring the local interface down without losing the mesh config or keys:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>er<span class="w"> </span>mesh<span class="w"> </span>down
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>er<span class="w"> </span>mesh<span class="w"> </span>up<span class="w">    </span><span class="c1"># bring it back later</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>er<span class="w"> </span>mesh<span class="w"> </span>down
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>er<span class="w"> </span>mesh<span class="w"> </span>up<span class="w">    </span><span class="c1"># bring it back later</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>er<span class="w"> </span>mesh<span class="w"> </span>leave<span class="w"> </span>my-server
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>er<span class="w"> </span>mesh<span class="w"> </span>leave<span class="w"> </span>my-server
 </span></code></pre></div>
 <p>This stops WireGuard on the server, removes the peer locally, and removes the UDP <code>51820</code> firewall rule (including the cloud-provider rule).</p>
 </div>
@@ -3109,6 +3183,10 @@
 <tr>
 <td>Lock / unlock SSH</td>
 <td><code>er mesh lock &lt;server&gt;</code> / <code>er mesh unlock &lt;server&gt;</code></td>
+</tr>
+<tr>
+<td>Add or replace a tunnel's pre-shared key</td>
+<td><code>er mesh rotate-psk &lt;server&gt;</code></td>
 </tr>
 </tbody>
 </table>
@@ -3169,13 +3247,13 @@
         
         
           
-          <a href="../../apps/add-app/" class="md-footer__link md-footer__link--next" aria-label="Next: Add an App">
+          <a href="../sandbox-host/" class="md-footer__link md-footer__link--next" aria-label="Next: Set Up a Sandbox Host">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Add an App
+                Set Up a Sandbox Host
               </div>
             </div>
             <div class="md-footer__button md-icon">

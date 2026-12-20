@@ -1465,6 +1465,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../servers/sandbox-host/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set Up a Sandbox Host
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2850,7 +2878,7 @@
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="nt">xyz.easyrunner.service.port</span><span class="p">:</span><span class="w"> </span><span class="s">"3000"</span><span class="w"> </span><span class="c1"># (3)!</span>
 </span></code></pre></div>
 <ol>
-<li>Service role: <code>web</code>, <code>internal</code>, or <code>worker</code>. <code>web</code> means this service can receive public traffic through Caddy.</li>
+<li>Service role: <code>web</code> or <code>internal</code>. <code>web</code> means this service can receive public traffic through Caddy. Everything else (databases, caches, background workers) is <code>internal</code>.</li>
 <li>The public domain Caddy routes to this <code>web</code> service. Each <code>web</code> service has its own; an app can route several domains.</li>
 <li>Internal container port Caddy should proxy to.</li>
 </ol>

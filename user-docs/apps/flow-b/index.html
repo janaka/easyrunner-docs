@@ -1372,6 +1372,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../servers/sandbox-host/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set Up a Sandbox Host
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2853,6 +2881,10 @@
 </span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">easyrunner_proxy_network</span>
 </span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">    </span><span class="nt">external</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </span></code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">App secrets must be declared</p>
+<p>If a service needs an app secret, declare it as a value-less <code>environment:</code> entry (for example <code>DATABASE_URL:</code>) in this file. Undeclared secrets are not injected. See <a href="../secrets/#declare-secrets-per-service">Declare Secrets per Service</a>.</p>
+</div>
 <h2 id="private-ghcr-images">Private GHCR Images</h2>
 <p>Store the registry pull credentials as reserved app secrets:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>er<span class="w"> </span>app<span class="w"> </span>secret<span class="w"> </span><span class="nb">set</span><span class="w"> </span>my-app<span class="w"> </span>EASYRUNNER_GHCR_USERNAME

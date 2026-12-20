@@ -1372,6 +1372,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../servers/sandbox-host/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set Up a Sandbox Host
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2929,25 +2957,40 @@
 </span></code></pre></div>
 </details>
 <details class="question">
+<summary><code>er server init</code> or <code>er server create</code> says <code>--role</code> is missing</summary>
+<p><code>--role</code> is required and has no default. For a server that hosts web apps:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>er<span class="w"> </span>server<span class="w"> </span>create<span class="w"> </span>my-server<span class="w"> </span>hetzner<span class="w"> </span>--role<span class="w"> </span>webapphost
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>er<span class="w"> </span>server<span class="w"> </span>init<span class="w"> </span>my-server<span class="w"> </span>--username<span class="w"> </span>root<span class="w"> </span>--role<span class="w"> </span>webapphost
+</span></code></pre></div>
+<p><code>init</code> must use the same role <code>create</code> was given.</p>
+</details>
+<details class="question">
+<summary><code>er server init</code> refuses and points at <code>er server upgrade</code></summary>
+<p>The server was set up by a different EasyRunner release. <code>init</code> only repairs a server against the configuration it already has. Preview and apply the newer configuration with:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>er<span class="w"> </span>server<span class="w"> </span>upgrade<span class="w"> </span>my-server<span class="w"> </span>--dry-run
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>er<span class="w"> </span>server<span class="w"> </span>upgrade<span class="w"> </span>my-server
+</span></code></pre></div>
+</details>
+<details class="question">
 <summary>Server health checks fail</summary>
 <p>Re-run the diagnostics and inspect server logs:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>er<span class="w"> </span>server<span class="w"> </span>doctor<span class="w"> </span>my-server
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>er<span class="w"> </span>server<span class="w"> </span>logs<span class="w"> </span>my-server<span class="w"> </span>--lines<span class="w"> </span><span class="m">200</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>er<span class="w"> </span>server<span class="w"> </span>doctor<span class="w"> </span>my-server
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>er<span class="w"> </span>server<span class="w"> </span>logs<span class="w"> </span>my-server<span class="w"> </span>--lines<span class="w"> </span><span class="m">200</span>
 </span></code></pre></div>
-<p>Add <code>--fix</code> to attempt automatic remediation where supported.</p>
+<p>To repair a failing check, re-run <code>er server init my-server --role webapphost</code>. It only changes what is missing or wrong.</p>
 </details>
 <h2 id="dns-and-https">DNS and HTTPS</h2>
 <details class="question">
 <summary>The app domain does not resolve</summary>
 <p>Confirm the DNS <code>A</code> record points at the web host IP:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>er<span class="w"> </span>app<span class="w"> </span>show-details<span class="w"> </span>my-app<span class="w"> </span>my-server
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>er<span class="w"> </span>server<span class="w"> </span>list
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>er<span class="w"> </span>app<span class="w"> </span>show-details<span class="w"> </span>my-app<span class="w"> </span>my-server
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>er<span class="w"> </span>server<span class="w"> </span>list
 </span></code></pre></div>
 </details>
 <details class="question">
 <summary>HTTPS certificate fails</summary>
 <p>Make sure DNS is correct before deploy and ports <code>80</code> and <code>443</code> are open. Then check Caddy logs:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>er<span class="w"> </span>server<span class="w"> </span>logs<span class="w"> </span>my-server<span class="w"> </span>--lines<span class="w"> </span><span class="m">200</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>er<span class="w"> </span>server<span class="w"> </span>logs<span class="w"> </span>my-server<span class="w"> </span>--lines<span class="w"> </span><span class="m">200</span>
 </span></code></pre></div>
 </details>
 <h2 id="deploy-flow">Deploy Flow</h2>
@@ -2958,24 +3001,38 @@
 <details class="question">
 <summary>Flow B uses old Compose-format settings</summary>
 <p>Re-store the Compose-format file and deploy again:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>er<span class="w"> </span>app<span class="w"> </span>update-details<span class="w"> </span>my-app<span class="w"> </span>my-server<span class="w"> </span>--compose-file<span class="w"> </span>./docker-compose.yaml
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>er<span class="w"> </span>app<span class="w"> </span>deploy<span class="w"> </span>my-app<span class="w"> </span>my-server
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>er<span class="w"> </span>app<span class="w"> </span>update-details<span class="w"> </span>my-app<span class="w"> </span>my-server<span class="w"> </span>--compose-file<span class="w"> </span>./docker-compose.yaml
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>er<span class="w"> </span>app<span class="w"> </span>deploy<span class="w"> </span>my-app<span class="w"> </span>my-server
 </span></code></pre></div>
 </details>
 <details class="question">
 <summary>Private registry pull fails</summary>
 <p>For GHCR, check reserved secrets and PAT scope:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>er<span class="w"> </span>app<span class="w"> </span>secret<span class="w"> </span>list<span class="w"> </span>my-app
-</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>er<span class="w"> </span>app<span class="w"> </span>secret<span class="w"> </span><span class="nb">set</span><span class="w"> </span>my-app<span class="w"> </span>EASYRUNNER_GHCR_USERNAME
-</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>er<span class="w"> </span>app<span class="w"> </span>secret<span class="w"> </span><span class="nb">set</span><span class="w"> </span>my-app<span class="w"> </span>EASYRUNNER_GHCR_PAT
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>er<span class="w"> </span>app<span class="w"> </span>secret<span class="w"> </span>list<span class="w"> </span>my-app
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>er<span class="w"> </span>app<span class="w"> </span>secret<span class="w"> </span><span class="nb">set</span><span class="w"> </span>my-app<span class="w"> </span>EASYRUNNER_GHCR_USERNAME
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>er<span class="w"> </span>app<span class="w"> </span>secret<span class="w"> </span><span class="nb">set</span><span class="w"> </span>my-app<span class="w"> </span>EASYRUNNER_GHCR_PAT
 </span></code></pre></div>
+</details>
+<details class="question">
+<summary>App lost its secrets or fails to start after upgrading to v0.75</summary>
+<p>From v0.75, a service only receives the app secrets it <strong>declares</strong>. Check the deploy output for a "no service declares it" warning, then add a value-less <code>environment:</code> entry for each secret under every service that needs it:</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nt">services</span><span class="p">:</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="w">  </span><span class="nt">web</span><span class="p">:</span>
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">      </span><span class="nt">DATABASE_URL</span><span class="p">:</span>
+</span></code></pre></div>
+<p>Redeploy afterwards. For Flow B, re-run <code>er app update-details --compose-file ...</code> first. See <a href="../../apps/secrets/#declare-secrets-per-service">Declare Secrets per Service</a>.</p>
+</details>
+<details class="question">
+<summary>A service did not restart on redeploy</summary>
+<p>That is expected when nothing about it changed. A redeploy only restarts services whose image, configuration, or declared secrets changed. To restart everything, run <code>er app restart my-app my-server</code>. See <a href="../../apps/operations/#what-restarts-on-redeploy">What Restarts on Redeploy</a>.</p>
 </details>
 <h2 id="runtime">Runtime</h2>
 <details class="question">
 <summary>App is deployed but not responding</summary>
 <p>Check app status, logs, and the internal port label:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>er<span class="w"> </span>app<span class="w"> </span>status<span class="w"> </span>my-app<span class="w"> </span>my-server
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>er<span class="w"> </span>app<span class="w"> </span>logs<span class="w"> </span>my-app<span class="w"> </span>my-server<span class="w"> </span>--lines<span class="w"> </span><span class="m">200</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>er<span class="w"> </span>app<span class="w"> </span>status<span class="w"> </span>my-app<span class="w"> </span>my-server
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>er<span class="w"> </span>app<span class="w"> </span>logs<span class="w"> </span>my-app<span class="w"> </span>my-server<span class="w"> </span>--lines<span class="w"> </span><span class="m">200</span>
 </span></code></pre></div>
 <p><code>er app status</code> reports <strong>readiness</strong>: if it shows <code>not listening</code>, the
 container is running but nothing is bound to its <code>service.port</code> — usually a
@@ -2987,22 +3044,33 @@ container, then check the logs for a startup error.</p>
 <details class="question">
 <summary><code>wireguard-tools</code> is missing</summary>
 <p>Check and install CLI prerequisites:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>er<span class="w"> </span>doctor
-</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>er<span class="w"> </span>doctor<span class="w"> </span>--fix
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>er<span class="w"> </span>doctor
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>er<span class="w"> </span>doctor<span class="w"> </span>--fix
 </span></code></pre></div>
 </details>
 <details class="question">
 <summary>Mesh interface is down after a reboot or sleep</summary>
 <p>macOS does not persist the WireGuard interface across reboots or sleep/wake cycles. The mesh is intentionally not auto-restored after those events, so run <code>er mesh up</code> manually when you need it again:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>er<span class="w"> </span>mesh<span class="w"> </span>up
-</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>er<span class="w"> </span>mesh<span class="w"> </span>doctor
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>er<span class="w"> </span>mesh<span class="w"> </span>up
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>er<span class="w"> </span>mesh<span class="w"> </span>doctor
 </span></code></pre></div>
+</details>
+<details class="question">
+<summary><code>er mesh doctor</code> reports no pre-shared key</summary>
+<p>The server was joined to the mesh before pre-shared keys existed. Give its tunnel one in place (the tunnel stays up, and it is safe on a locked server):</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>er<span class="w"> </span>mesh<span class="w"> </span>rotate-psk<span class="w"> </span>my-server
+</span></code></pre></div>
+<p>If the server already has a key and the check still fails, the local interface was brought up by an older CLI version. Bring it up again with the current one:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>er<span class="w"> </span>mesh<span class="w"> </span>down
+</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>er<span class="w"> </span>mesh<span class="w"> </span>up
+</span></code></pre></div>
+<p>See <a href="../../servers/mesh/#post-quantum-resistance">Post-Quantum Resistance</a>.</p>
 </details>
 <details class="question">
 <summary>A peer handshake is stale or a locked server is unreachable</summary>
 <p>Diagnose the mesh, then confirm UDP <code>51820</code> is open in the cloud-provider firewall:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>er<span class="w"> </span>mesh<span class="w"> </span>doctor
-</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>er<span class="w"> </span>mesh<span class="w"> </span>status
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>er<span class="w"> </span>mesh<span class="w"> </span>doctor
+</span><span id="__span-20-2"><a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>er<span class="w"> </span>mesh<span class="w"> </span>status
 </span></code></pre></div>
 <p>Re-running <code>er mesh join my-server</code> reconciles the server config and firewall rules. If a locked server's tunnel is fully broken, the lock's dead-man's switch re-opens public SSH automatically; see <a href="../../servers/mesh/#if-the-tunnel-breaks-while-locked">Secure Access with the Mesh VPN</a> for out-of-band recovery.</p>
 </details>

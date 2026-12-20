@@ -1215,6 +1215,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#github-container-registry-ghcr" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GitHub Container Registry (GHCR)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#status-and-unlinking" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1452,6 +1463,34 @@
     
   
     Secure Access (Mesh VPN)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../servers/sandbox-host/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set Up a Sandbox Host
   
 
     
@@ -2763,6 +2802,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#github-container-registry-ghcr" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GitHub Container Registry (GHCR)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#status-and-unlinking" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2805,18 +2855,28 @@
 </span></code></pre></div>
 <p>Use Cloudflare linking when you want EasyRunner to create or update DNS records for app domains.</p>
 <p>If you also use <a href="../backup-restore/">control-plane backups</a>, the same Cloudflare link is used for R2. Add <strong>Account -&gt; Workers R2 Storage -&gt; Edit</strong> to the token, in addition to the DNS permissions required for domain automation.</p>
-<h2 id="status-and-unlinking">Status and Unlinking</h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>er<span class="w"> </span>link<span class="w"> </span>doctor
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>er<span class="w"> </span>link<span class="w"> </span>list
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>er<span class="w"> </span>link<span class="w"> </span>github<span class="w"> </span>--status
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>er<span class="w"> </span>link<span class="w"> </span>hetzner<span class="w"> </span>default<span class="w"> </span>--status
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>er<span class="w"> </span>link<span class="w"> </span>cloudflare<span class="w"> </span>production<span class="w"> </span>--status
+<h2 id="github-container-registry-ghcr">GitHub Container Registry (GHCR)</h2>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>er<span class="w"> </span>link<span class="w"> </span>ghcr<span class="w"> </span>--username<span class="w"> </span>&lt;github-user&gt;
 </span></code></pre></div>
-<p><code>er link doctor</code> reports health across all linked services at once. <code>er link list</code> shows linked account names on macOS, which is useful when several Cloudflare or Hetzner accounts are configured. The per-service <code>--status</code> flags inspect a single integration.</p>
+<p>Only needed for <a href="../../servers/sandbox-host/">sandbox hosts</a>. EasyRunner uses this credential to download its private sandbox images during <code>er server init</code> and <code>er server upgrade</code>. It prompts for a <strong>classic</strong> GitHub personal access token with only the <code>read:packages</code> scope.</p>
+<div class="admonition note">
+<p class="admonition-title">Not the same as Flow B image pulls</p>
+<p>Pull credentials for <em>your app's</em> private images are app secrets (<code>EASYRUNNER_GHCR_USERNAME</code> / <code>EASYRUNNER_GHCR_PAT</code>). See <a href="../../apps/flow-b/#private-ghcr-images">Flow B</a>.</p>
+</div>
+<h2 id="status-and-unlinking">Status and Unlinking</h2>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>er<span class="w"> </span>link<span class="w"> </span>doctor
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>er<span class="w"> </span>link<span class="w"> </span>list
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>er<span class="w"> </span>link<span class="w"> </span>github<span class="w"> </span>--status
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>er<span class="w"> </span>link<span class="w"> </span>hetzner<span class="w"> </span>default<span class="w"> </span>--status
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>er<span class="w"> </span>link<span class="w"> </span>cloudflare<span class="w"> </span>production<span class="w"> </span>--status
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>er<span class="w"> </span>link<span class="w"> </span>ghcr<span class="w"> </span>--status
+</span></code></pre></div>
+<p><code>er link doctor</code> reports health across all linked services at once. <code>er link list</code> shows linked account names on macOS, which is useful when several Cloudflare or Hetzner accounts are configured, plus GitHub and GHCR link status. The per-service <code>--status</code> flags inspect a single integration.</p>
 <p>Unlink a service when you want EasyRunner to forget the stored credential:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>er<span class="w"> </span>link<span class="w"> </span>github<span class="w"> </span>--unlink
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>er<span class="w"> </span>link<span class="w"> </span>hetzner<span class="w"> </span>default<span class="w"> </span>--unlink
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>er<span class="w"> </span>link<span class="w"> </span>cloudflare<span class="w"> </span>production<span class="w"> </span>--unlink
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>er<span class="w"> </span>link<span class="w"> </span>github<span class="w"> </span>--unlink
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>er<span class="w"> </span>link<span class="w"> </span>hetzner<span class="w"> </span>default<span class="w"> </span>--unlink
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>er<span class="w"> </span>link<span class="w"> </span>cloudflare<span class="w"> </span>production<span class="w"> </span>--unlink
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>er<span class="w"> </span>link<span class="w"> </span>ghcr<span class="w"> </span>--unlink
 </span></code></pre></div>
 <div class="admonition tip">
 <p class="admonition-title">Keyring prompts</p>

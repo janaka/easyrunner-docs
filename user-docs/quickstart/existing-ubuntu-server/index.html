@@ -1454,6 +1454,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../servers/sandbox-host/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set Up a Sandbox Host
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2783,7 +2811,7 @@
 </span></code></pre></div>
 <p>Add the printed public key to the server. For example, add it to <code>~/.ssh/authorized_keys</code> for the user you will pass to <code>er server init</code>, or add it through your cloud provider's SSH-key UI.</p>
 <p>Then initialize and check it:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>er<span class="w"> </span>server<span class="w"> </span>init<span class="w"> </span>my-server<span class="w"> </span>--username<span class="w"> </span>root
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>er<span class="w"> </span>server<span class="w"> </span>init<span class="w"> </span>my-server<span class="w"> </span>--username<span class="w"> </span>root<span class="w"> </span>--role<span class="w"> </span>webapphost
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>er<span class="w"> </span>server<span class="w"> </span>doctor<span class="w"> </span>my-server
 </span></code></pre></div>
 <div class="admonition info">

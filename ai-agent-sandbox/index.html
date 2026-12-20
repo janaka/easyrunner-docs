@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="EasyRunner is adding AI agent sandboxes — isolated, disposable environments for the AI agents inside your product, custom ones included, running on infrastructure you own.">
+        <meta name="description" content="EasyRunner AI agent sandboxes — isolated, disposable environments for the AI agents inside your product, custom ones included, running on infrastructure you own.">
       
       
       
@@ -74,7 +74,7 @@
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AI agent sandboxes — somewhere safe for your product's AI agents to run - EasyRunner" />
-<meta property="og:description" content="EasyRunner is adding AI agent sandboxes — isolated, disposable environments for the AI agents inside your product, custom ones included, running on infrastructure you own." />
+<meta property="og:description" content="EasyRunner AI agent sandboxes — isolated, disposable environments for the AI agents inside your product, custom ones included, running on infrastructure you own." />
 <meta property="og:image" content="https://easyrunner.xyz/assets/images/social/v2/ai-agent-sandbox.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -82,7 +82,7 @@
 <meta property="og:url" content="https://easyrunner.xyz/ai-agent-sandbox/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="AI agent sandboxes — somewhere safe for your product's AI agents to run - EasyRunner" />
-<meta property="twitter:description" content="EasyRunner is adding AI agent sandboxes — isolated, disposable environments for the AI agents inside your product, custom ones included, running on infrastructure you own." />
+<meta property="twitter:description" content="EasyRunner AI agent sandboxes — isolated, disposable environments for the AI agents inside your product, custom ones included, running on infrastructure you own." />
 <meta property="twitter:image" content="https://easyrunner.xyz/assets/images/social/v2/ai-agent-sandbox.png" />
 </head>
   
@@ -1342,6 +1342,34 @@
     
   
     Secure Access (Mesh VPN)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-docs/servers/sandbox-host/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set Up a Sandbox Host
   
 
     
@@ -2946,10 +2974,11 @@
 
 
 <h1 id="your-ai-agents-need-somewhere-isolated-to-run-not-next-to-your-production-app">Your AI agents need somewhere isolated to run. Not next to your production app.</h1>
-<p><strong>AI agent sandboxes</strong> are isolated, disposable environments for the agents inside your product — any agent: Claude Code CLI, Codex CLI, or the ones you built yourself. Every tool call, shell command, and line of generated code runs in a container, not on your app server. And it's all on infrastructure you own, on the same predictable bill as everything else you run.</p>
-<div class="admonition warning">
-<p class="admonition-title">In development — not available yet</p>
-<p>This page describes what we're building and why, ahead of shipping it, so you can tell us early if we're building the wrong thing. There's no release date yet, and nothing here is a feature you can use today.</p>
+<p><strong>AI agent sandboxes</strong> are isolated, disposable environments for the agents inside your product. Claude Code CLI runs today; Codex CLI and the agents you built yourself are <em>coming soon</em>. Every tool call, shell command, and line of generated code runs in a container, not on your app server. And it's all on infrastructure you own, on the same predictable bill as everything else you run.</p>
+<div class="admonition info">
+<p class="admonition-title">Early release</p>
+<p>The first release is out: you can set up a sandbox host on a server you own and connect it to your application today. See <a href="../user-docs/servers/sandbox-host/">Set Up a Sandbox Host</a>.</p>
+<p>This page describes where sandboxes are headed as well as what works now. Anything not built yet is marked <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 20a8 8 0 0 0 8-8 8 8 0 0 0-8-8 8 8 0 0 0-8 8 8 8 0 0 0 8 8m0-18a10 10 0 0 1 10 10 10 10 0 0 1-10 10C6.47 22 2 17.5 2 12A10 10 0 0 1 12 2m.5 5v5.25l4.5 2.67-.75 1.23L11 13V7z"/></svg></span> <strong>Coming soon</strong>, and <a href="#where-this-is-today">Where this is today</a> lists both sides in one place.</p>
 <p>If you're putting agents into a product right now, there are <a href="#want-to-be-a-design-partner">design partner slots open</a> — early builds, a direct line, and a say in what this becomes.</p>
 </div>
 <p><a class="md-button md-button--primary" href="mailto:janaka@easyrunner.xyz?subject=Agent%20sandboxes">Tell us what you'd run in it →</a>
@@ -2977,6 +3006,10 @@
 </div>
 <h2 id="what-teams-need-them-for">What teams need them for</h2>
 <p>Not just coding agents. Anywhere a model decides what actually runs:</p>
+<div class="admonition note">
+<p class="admonition-title"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 20a8 8 0 0 0 8-8 8 8 0 0 0-8-8 8 8 0 0 0-8 8 8 8 0 0 0 8 8m0-18a10 10 0 0 1 10 10 10 10 0 0 1-10 10C6.47 22 2 17.5 2 12A10 10 0 0 1 12 2m.5 5v5.25l4.5 2.67-.75 1.23L11 13V7z"/></svg></span> Coming soon for agents other than Claude Code</p>
+<p>Today a sandbox runs Claude Code CLI, which covers coding agents on real repos and any task you can hand to Claude Code. The use cases below that need a custom agent of your own are coming soon.</p>
+</div>
 <div class="grid cards">
 <ul>
 <li>
@@ -3013,8 +3046,11 @@
 </div>
 <h2 id="what-a-production-sandbox-has-to-get-right">What a production sandbox has to get right</h2>
 <p>Four things matter. Everything else is detail — and whichever one you skip is the one that bites.</p>
+<p>Each one below carries a status line: <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2m-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8z"/></svg></span> <strong>Available now</strong> for what the current release does, and <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 20a8 8 0 0 0 8-8 8 8 0 0 0-8-8 8 8 0 0 0-8 8 8 8 0 0 0 8 8m0-18a10 10 0 0 1 10 10 10 10 0 0 1-10 10C6.47 22 2 17.5 2 12A10 10 0 0 1 12 2m.5 5v5.25l4.5 2.67-.75 1.23L11 13V7z"/></svg></span> <strong>Coming soon</strong> for what it does not do yet.</p>
 <h3 id="1-strong-isolation">1. Strong isolation</h3>
 <p>The boundary <em>is</em> the product: a sandbox that leaks isn't a weak sandbox, it isn't a sandbox. It's also <strong>the answer you want ready when a serious buyer asks how you keep tenants apart</strong>.</p>
+<p><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2m-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8z"/></svg></span> <strong>Available now:</strong> every session runs in its own container, with its own filesystem, its own processes, and its own network position. Sessions do not share a working directory.<br>
+<span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 20a8 8 0 0 0 8-8 8 8 0 0 0-8-8 8 8 0 0 0-8 8 8 8 0 0 0 8 8m0-18a10 10 0 0 1 10 10 10 10 0 0 1-10 10C6.47 22 2 17.5 2 12A10 10 0 0 1 12 2m.5 5v5.25l4.5 2.67-.75 1.23L11 13V7z"/></svg></span> <strong>Coming soon:</strong> blocking a sandbox from reaching named parts of your own network, and a stronger microVM boundary as an alternative to containers.</p>
 <details class="note">
 <summary>What the boundary has to cover</summary>
 <p>Its own filesystem, its own process space, its own position on the network — with none of your infrastructure reachable from inside it, and no path from one customer's session into another's.</p>
@@ -3022,6 +3058,8 @@
 </details>
 <h3 id="2-fast-resettable-lifecycle">2. Fast, resettable lifecycle</h3>
 <p>Every session gets its own sandbox, and creating one has to be cheap enough that you never think twice about it. <strong>A sandbox that's expensive to create is a sandbox you'll be tempted to reuse.</strong></p>
+<p><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2m-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8z"/></svg></span> <strong>Available now:</strong> one sandbox per session, restart the agent inside it, or throw the sandbox away and rebuild a clean one while the conversation carries on.<br>
+<span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 20a8 8 0 0 0 8-8 8 8 0 0 0-8-8 8 8 0 0 0-8 8 8 8 0 0 0 8 8m0-18a10 10 0 0 1 10 10 10 10 0 0 1-10 10C6.47 22 2 17.5 2 12A10 10 0 0 1 12 2m.5 5v5.25l4.5 2.67-.75 1.23L11 13V7z"/></svg></span> <strong>Coming soon:</strong> starting from a prepared snapshot, forking a sandbox mid-run, rewinding to an earlier point, and a wall-clock ceiling on every run.</p>
 <details class="note">
 <summary>Why speed is a security property — and where forks come in</summary>
 <p>If starting a sandbox is slow — install the dependencies, clone the repo, warm the caches — you'll keep one running and hand it to the next user instead. Now one customer's leftover files and API tokens are sitting in front of the next customer. So a new session forks from a prepared snapshot, environment already built, rather than cold-starting from nothing every time.</p>
@@ -3030,6 +3068,8 @@
 </details>
 <h3 id="3-capability-control">3. Capability control</h3>
 <p>Least privilege, applied to a process whose next move you can't predict — starting with <strong>secrets available to the process at runtime but never to the model</strong>.</p>
+<p><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2m-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8z"/></svg></span> <strong>Available now:</strong> outbound traffic from a sandbox host is limited to DNS, HTTP, and HTTPS; the host accepts no inbound web traffic; each session sees only its own working directory; and credentials are scrubbed from the daemon's logs.<br>
+<span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 20a8 8 0 0 0 8-8 8 8 0 0 0-8-8 8 8 0 0 0-8 8 8 8 0 0 0 8 8m0-18a10 10 0 0 1 10 10 10 10 0 0 1-10 10C6.47 22 2 17.5 2 12A10 10 0 0 1 12 2m.5 5v5.25l4.5 2.67-.75 1.23L11 13V7z"/></svg></span> <strong>Coming soon:</strong> egress allowed per destination, secrets the process can use but the model can never read, and CPU, memory, and disk budgets per sandbox.</p>
 <details class="note">
 <summary>Egress, filesystem, and resource budget</summary>
 <p>Network egress allowed <strong>by exception, not by default</strong>, so an injected agent reaches the destinations you named and nothing else.</p>
@@ -3037,6 +3077,8 @@
 </details>
 <h3 id="4-observability">4. Observability</h3>
 <p>Agents are non-deterministic, so <em>what just happened?</em> is a question you will ask, and the answer can't be a shrug.</p>
+<p><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2m-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8z"/></svg></span> <strong>Available now:</strong> everything the agent does in a session is streamed to your application as events, so your app holds the full transcript; <code>er server status</code> and <code>er server doctor</code> report the state of the host.<br>
+<span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 20a8 8 0 0 0 8-8 8 8 0 0 0-8-8 8 8 0 0 0-8 8 8 8 0 0 0 8 8m0-18a10 10 0 0 1 10 10 10 10 0 0 1-10 10C6.47 22 2 17.5 2 12A10 10 0 0 1 12 2m.5 5v5.25l4.5 2.67-.75 1.23L11 13V7z"/></svg></span> <strong>Coming soon:</strong> an EasyRunner-side audit trail of what each sandbox ran and which destinations it reached.</p>
 <details class="note">
 <summary>What the record has to contain</summary>
 <p>What ran, what it reached, and when — the same audit trail you'd want for any production incident, and the thing you'll want in front of you when a customer asks whether their data was touched.</p>
@@ -3065,15 +3107,29 @@
 </ul>
 </div>
 <h2 id="where-this-is-today">Where this is today</h2>
-<p>We'd rather publish this early and be corrected than ship a sandbox shaped by guesswork.</p>
+<p>The first release is out, and it does not do everything on this page yet. Here is the honest split.</p>
 <div class="admonition success">
-<p class="admonition-title">Settled</p>
-<p>All four pillars above are non-negotiable. Specifically:</p>
+<p class="admonition-title">Available now</p>
 <ul>
-<li><strong>Isolation and lifecycle.</strong> One sandbox per session, destroyed when the session ends. No reuse, no recycling.</li>
-<li><strong>Capability control.</strong> Default-deny egress, allowed by exception — the same posture as the rest of EasyRunner. Secrets reach the process, never the model, never the transcript.</li>
-<li><strong>Observability.</strong> What ran and what it reached, recorded the way EasyRunner already records <a href="../user-docs/reference/audit/">app operations</a>.</li>
-<li><strong>Pricing.</strong> The way everything else here is priced. We are not building a metered sandbox product.</li>
+<li><strong>Sandbox hosts on a server you own.</strong> Set one up with <code>er</code> and connect it to your application. See <a href="../user-docs/servers/sandbox-host/">Set Up a Sandbox Host</a>.</li>
+<li><strong>One container per session.</strong> Its own filesystem, processes, and network position. Destroy it and rebuild a clean one at any time.</li>
+<li><strong>Claude Code CLI</strong> as the agent.</li>
+<li><strong>A closed host.</strong> No inbound web ports; outbound limited to DNS, HTTP, and HTTPS.</li>
+<li><strong>A full transcript of every session</strong>, streamed to your application.</li>
+<li><strong>Pricing</strong> the way everything else here is priced. We are not building a metered sandbox product.</li>
+</ul>
+</div>
+<div class="admonition abstract">
+<p class="admonition-title"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 20a8 8 0 0 0 8-8 8 8 0 0 0-8-8 8 8 0 0 0-8 8 8 8 0 0 0 8 8m0-18a10 10 0 0 1 10 10 10 10 0 0 1-10 10C6.47 22 2 17.5 2 12A10 10 0 0 1 12 2m.5 5v5.25l4.5 2.67-.75 1.23L11 13V7z"/></svg></span> Coming soon</p>
+<p>All four pillars above are non-negotiable, and these are the parts still to build:</p>
+<ul>
+<li><strong>Other agents.</strong> Codex CLI and custom agents.</li>
+<li><strong>Stronger isolation.</strong> A microVM option alongside containers.</li>
+<li><strong>Snapshots, forks, and rewind</strong>, and a wall-clock ceiling on every run.</li>
+<li><strong>Egress by exception.</strong> Default-deny outbound traffic with named destinations allowed, the same posture as the rest of EasyRunner.</li>
+<li><strong>Secrets that reach the process, never the model, never the transcript.</strong></li>
+<li><strong>Resource budgets.</strong> CPU, memory, and disk limits per sandbox.</li>
+<li><strong>An audit trail</strong> of what ran and what it reached, recorded the way EasyRunner already records <a href="../user-docs/reference/audit/">app operations</a>.</li>
 </ul>
 </div>
 <h3 id="want-to-be-a-design-partner">Want to be a design partner?</h3>

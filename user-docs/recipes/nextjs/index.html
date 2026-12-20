@@ -1372,6 +1372,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../servers/sandbox-host/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set Up a Sandbox Host
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3009,13 +3037,24 @@
 </span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">      </span><span class="nt">args</span><span class="p">:</span>
 </span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">        </span><span class="nt">NEXT_PUBLIC_STRIPE_KEY</span><span class="p">:</span><span class="w"> </span><span class="s">"pk_live_..."</span>
 </span></code></pre></div>
-<p>Runtime-only values should stay in app secrets and normal runtime environment configuration.</p>
+<p>Runtime-only values should stay in app secrets and normal runtime environment configuration. Store each one with <code>er app secret set</code>, then <strong>declare</strong> it as a value-less <code>environment:</code> entry under the service that reads it. A secret no service declares is not injected:</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nt">services</span><span class="p">:</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nt">web</span><span class="p">:</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">      </span><span class="nt">NODE_ENV</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">production</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">      </span><span class="nt">PORT</span><span class="p">:</span><span class="w"> </span><span class="s">"3000"</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">      </span><span class="nt">NEXTAUTH_SECRET</span><span class="p">:</span><span class="w">   </span><span class="c1"># (1)!</span>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">      </span><span class="nt">DATABASE_URL</span><span class="p">:</span>
+</span></code></pre></div>
+<ol>
+<li>No value: filled from the app secret of the same name. See <a href="../../apps/secrets/#declare-secrets-per-service">Declare Secrets per Service</a>.</li>
+</ol>
 <h2 id="deploy">Deploy</h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>er<span class="w"> </span>app<span class="w"> </span>deploy<span class="w"> </span>next-demo<span class="w"> </span>my-server
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>er<span class="w"> </span>app<span class="w"> </span>deploy<span class="w"> </span>next-demo<span class="w"> </span>my-server
 </span></code></pre></div>
 <p>Inspect it:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>er<span class="w"> </span>app<span class="w"> </span>status<span class="w"> </span>next-demo<span class="w"> </span>my-server
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>er<span class="w"> </span>app<span class="w"> </span>logs<span class="w"> </span>next-demo<span class="w"> </span>my-server<span class="w"> </span>--lines<span class="w"> </span><span class="m">100</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>er<span class="w"> </span>app<span class="w"> </span>status<span class="w"> </span>next-demo<span class="w"> </span>my-server
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>er<span class="w"> </span>app<span class="w"> </span>logs<span class="w"> </span>next-demo<span class="w"> </span>my-server<span class="w"> </span>--lines<span class="w"> </span><span class="m">100</span>
 </span></code></pre></div>
 <p>Your app should be available at <code>https://next-demo.example.com</code> after DNS and certificate issuance complete.</p>
 <h2 id="adapt-for-your-own-app">Adapt for Your Own App</h2>
@@ -3024,7 +3063,7 @@
 <li>Set <code>xyz.easyrunner.service.domain</code> to the domain you want this app served at.</li>
 <li>Make sure your container listens on the same port as <code>xyz.easyrunner.service.port</code>.</li>
 <li>Set <code>xyz.easyrunner.service.framework: nextjs</code> on the public service so EasyRunner uses the Next.js-aware Caddy routing.</li>
-<li>Store sensitive values with <code>er app secret</code>, not in the Compose-format file.</li>
+<li>Store sensitive values with <code>er app secret</code>, not in the Compose-format file, and declare each one as a value-less <code>environment:</code> entry on the service that needs it.</li>
 <li>Use <code>build.args</code> for build-time <code>NEXT_PUBLIC_</code> values.</li>
 <li>Deploy a release branch with <code>er app deploy &lt;app&gt; &lt;server&gt; --branch &lt;branch&gt;</code> if needed.</li>
 </ol>

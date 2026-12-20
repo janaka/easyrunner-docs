@@ -1424,6 +1424,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#upgrade-a-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Upgrade a Server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#security-scan" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1513,6 +1524,34 @@
     
   
     Secure Access (Mesh VPN)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sandbox-host/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set Up a Sandbox Host
   
 
     
@@ -2830,6 +2869,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#upgrade-a-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Upgrade a Server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#security-scan" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2918,12 +2968,43 @@
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>er<span class="w"> </span>server<span class="w"> </span>list
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>er<span class="w"> </span>server<span class="w"> </span>update-details<span class="w"> </span>my-server<span class="w"> </span>--description<span class="w"> </span><span class="s2">"Production web host"</span>
 </span></code></pre></div>
+<p><code>er server list</code> shows one row per server:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Role</td>
+<td>What the server is for, for example <code>webapphost</code>.</td>
+</tr>
+<tr>
+<td>Cloud link</td>
+<td>The linked cloud account the server was created through (for servers made with <code>er server create</code>).</td>
+</tr>
+<tr>
+<td>Config</td>
+<td><code>current</code>, or <code>upgrade available</code> when a newer EasyRunner release ships a newer server configuration. See <a href="#upgrade-a-server">Upgrade a Server</a>.</td>
+</tr>
+<tr>
+<td>Last init</td>
+<td>When <code>er server init</code> last ran, in UTC. <code>—</code> means EasyRunner has not initialized this server.</td>
+</tr>
+<tr>
+<td>Apps Count</td>
+<td>Number of apps registered on the server.</td>
+</tr>
+</tbody>
+</table>
 <h2 id="health-and-status">Health and Status</h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>er<span class="w"> </span>server<span class="w"> </span>doctor<span class="w"> </span>my-server<span class="w">   </span><span class="c1"># (1)!</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>er<span class="w"> </span>server<span class="w"> </span>status<span class="w"> </span>my-server<span class="w">   </span><span class="c1"># (2)!</span>
 </span></code></pre></div>
 <ol>
-<li>Runs pass/fail health diagnostics across the host stack (Podman, Caddy, the EasyRunner user, firewall rules, connectivity). Add <code>--fix</code> to attempt automatic remediation where supported.</li>
+<li>Runs pass/fail health diagnostics across the host stack (Podman, Caddy, the EasyRunner user, firewall rules, connectivity). To repair a failing check, re-run <code>er server init &lt;name&gt; --role webapphost</code>. <code>--fix</code> is accepted, but no server check has an automatic fix yet.</li>
 <li>Shows a read-only snapshot of runtime state — see the fields below.</li>
 </ol>
 <p><code>er server doctor</code> answers "is this web host healthy?" and exits non-zero when a check fails. <code>er server status</code> answers "what is this web host doing right now?" and never fails on observed state.</p>
@@ -2963,30 +3044,53 @@ is not a full HTTP health check. Values: <code>listening</code>, <code>not liste
 <p class="admonition-title">Renamed from <code>er server verify</code></p>
 <p>Earlier releases used <code>er server verify</code>. It is now <code>er server doctor</code>, part of a unified diagnostics pattern shared by <code>er doctor</code>, <code>er server doctor</code>, <code>er link doctor</code>, and <code>er mesh doctor</code>.</p>
 </div>
+<h2 id="upgrade-a-server">Upgrade a Server</h2>
+<p>A new EasyRunner release can ship a newer server configuration: newer package versions, changed config files, or a newer pinned Caddy image. <code>er server list</code> shows <code>upgrade available</code> in the <strong>Config</strong> column when that applies to a server.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>er<span class="w"> </span>server<span class="w"> </span>upgrade<span class="w"> </span>my-server<span class="w"> </span>--dry-run<span class="w">   </span><span class="c1"># (1)!</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>er<span class="w"> </span>server<span class="w"> </span>upgrade<span class="w"> </span>my-server<span class="w">             </span><span class="c1"># (2)!</span>
+</span></code></pre></div>
+<ol>
+<li>Shows the plan and exits without changing the server.</li>
+<li>Shows the same plan, asks for confirmation, then applies it. Add <code>--yes</code> to skip the question.</li>
+</ol>
+<p><code>upgrade</code> always prints what it will change before it changes anything:</p>
+<ul>
+<li><strong>Packages</strong> moved to the newest version the configuration allows.</li>
+<li><strong>Files and services</strong> that changed.</li>
+<li><strong>Leftovers</strong>: things EasyRunner installed earlier that the new configuration no longer needs.</li>
+</ul>
+<div class="admonition info">
+<p class="admonition-title">How leftovers are handled</p>
+<p>EasyRunner only removes something it installed itself <em>and</em> that nobody has edited since. A file you edited is kept and named in the output. Anything that was on the server before EasyRunner is never touched. Leftover OS packages are only reported, unless you pass <code>--remove-packages</code>.</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title"><code>init</code> repairs, <code>upgrade</code> moves forward</p>
+<p>Use <a href="../initialize/#safe-to-re-run"><code>er server init</code></a> to repair a server against the configuration it already has. Use <code>er server upgrade</code> to move it to a newer one.</p>
+</div>
 <h2 id="security-scan">Security Scan</h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>er<span class="w"> </span>server<span class="w"> </span>security-scan<span class="w"> </span>my-server
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>er<span class="w"> </span>server<span class="w"> </span>security-scan<span class="w"> </span>my-server
 </span></code></pre></div>
 <p>Scans deployed apps for information-disclosure vulnerabilities. Use <code>--scan-all-apps</code>, or target a specific app or URL with the command's options (see <code>er server security-scan --help</code>).</p>
 <h2 id="reapply-firewall-policy">Reapply Firewall Policy</h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>er<span class="w"> </span>server<span class="w"> </span>reapply-firewall<span class="w"> </span>my-server
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>er<span class="w"> </span>server<span class="w"> </span>reapply-firewall<span class="w"> </span>my-server
 </span></code></pre></div>
 <p>Re-applies EasyRunner's canonical host firewall policy on an existing server. It is idempotent — only missing rules are added and stale ones removed — and is the way to backfill new firewall rules (for example mesh-related rules) onto servers initialized by an older CLI version.</p>
 <h2 id="ssh-troubleshooting">SSH Troubleshooting</h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>er<span class="w"> </span>server<span class="w"> </span>ssh-connect-test<span class="w"> </span>my-server<span class="w"> </span>--username<span class="w"> </span>root
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>er<span class="w"> </span>server<span class="w"> </span>ssh-connect-test<span class="w"> </span>my-server<span class="w"> </span>--username<span class="w"> </span>root
 </span></code></pre></div>
 <p>Use this when <code>er server init</code>, <code>er app deploy</code>, or logs commands cannot connect.</p>
 <h2 id="reverse-proxy-logs">Reverse Proxy Logs</h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>er<span class="w"> </span>server<span class="w"> </span>logs<span class="w"> </span>my-server<span class="w"> </span>--lines<span class="w"> </span><span class="m">100</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>er<span class="w"> </span>server<span class="w"> </span>logs<span class="w"> </span>my-server<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>er<span class="w"> </span>server<span class="w"> </span>logs<span class="w"> </span>my-server<span class="w"> </span>--lines<span class="w"> </span><span class="m">100</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>er<span class="w"> </span>server<span class="w"> </span>logs<span class="w"> </span>my-server<span class="w"> </span>--since<span class="w"> </span><span class="s2">"1 hour ago"</span>
 </span></code></pre></div>
 <p>These logs come from the Caddy reverse proxy service on the web host.</p>
 <h2 id="intrusion-prevention">Intrusion Prevention</h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>er<span class="w"> </span>server<span class="w"> </span>fail2ban-status<span class="w"> </span>my-server
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>er<span class="w"> </span>server<span class="w"> </span>fail2ban-status<span class="w"> </span>my-server
 </span></code></pre></div>
 <p>Use this to inspect Fail2Ban jail status, policies, and banned IPs.</p>
 <h2 id="easyrunner-stack-lifecycle">EasyRunner Stack Lifecycle</h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>er<span class="w"> </span>server<span class="w"> </span>easyrunner-stop<span class="w"> </span>my-server
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>er<span class="w"> </span>server<span class="w"> </span>easyrunner-start<span class="w"> </span>my-server
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>er<span class="w"> </span>server<span class="w"> </span>easyrunner-stop<span class="w"> </span>my-server
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>er<span class="w"> </span>server<span class="w"> </span>easyrunner-start<span class="w"> </span>my-server
 </span></code></pre></div>
 <p>Use these carefully. Stopping the EasyRunner stack can interrupt app routing.</p>
 

@@ -1331,6 +1331,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Create the Server">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#choose-the-size-location-and-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choose the Size, Location, and Project
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1338,6 +1355,17 @@
     <span class="md-ellipsis">
       
         Initialize It
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#delete-the-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Delete the Server
       
     </span>
   </a>
@@ -1452,6 +1480,34 @@
     
   
     Secure Access (Mesh VPN)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sandbox-host/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set Up a Sandbox Host
   
 
     
@@ -2760,6 +2816,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Create the Server">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#choose-the-size-location-and-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choose the Size, Location, and Project
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2767,6 +2840,17 @@
     <span class="md-ellipsis">
       
         Initialize It
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#delete-the-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Delete the Server
       
     </span>
   </a>
@@ -2804,17 +2888,63 @@
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>er<span class="w"> </span>link<span class="w"> </span>hetzner<span class="w"> </span>default<span class="w"> </span>--status
 </span></code></pre></div>
 <h2 id="create-the-server">Create the Server</h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>er<span class="w"> </span>server<span class="w"> </span>create<span class="w"> </span>my-server<span class="w"> </span>hetzner
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>er<span class="w"> </span>server<span class="w"> </span>create<span class="w"> </span>my-server<span class="w"> </span>hetzner<span class="w"> </span>--role<span class="w"> </span>webapphost
 </span></code></pre></div>
+<p><code>--role</code> is required and has no default. Use <code>webapphost</code> for a server that hosts web apps. For AI agent sandboxes, see <a href="../sandbox-host/">Set Up a Sandbox Host</a>. See <a href="../../concepts/server-provisioning/#what-initialization-does">server roles</a>.</p>
+<p>This creates an Ubuntu 24.04 server, a cloud firewall, and an SSH key in your Hetzner project, then registers the server in EasyRunner.</p>
 <div class="admonition note">
 <p class="admonition-title">Current command status</p>
 <p>In current CLI help, <code>er server create</code> may be marked legacy while server provisioning is being refined. It is still the implemented EasyRunner-created Hetzner path documented here.</p>
 </div>
+<h3 id="choose-the-size-location-and-project">Choose the Size, Location, and Project</h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--type</code></td>
+<td>Hetzner server type (the machine size), for example <code>cx23</code>, <code>cpx21</code>, or <code>cax11</code> (ARM).</td>
+<td><code>cx23</code> (2 vCPU, 4 GB RAM) for a <code>webapphost</code></td>
+</tr>
+<tr>
+<td><code>--location</code></td>
+<td>Hetzner location (data centre), for example <code>fsn1</code>, <code>nbg1</code>, <code>hel1</code>, <code>ash</code>, <code>hil</code>, <code>sin</code>.</td>
+<td><code>fsn1</code></td>
+</tr>
+<tr>
+<td><code>--link</code></td>
+<td>Which linked Hetzner project to create the server in. This is the name you used with <code>er link hetzner &lt;name&gt;</code>.</td>
+<td><code>default</code></td>
+</tr>
+</tbody>
+</table>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>er<span class="w"> </span>server<span class="w"> </span>create<span class="w"> </span>my-server<span class="w"> </span>hetzner<span class="w"> </span>--role<span class="w"> </span>webapphost<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--type<span class="w"> </span>cpx21<span class="w"> </span>--location<span class="w"> </span>hel1<span class="w"> </span>--link<span class="w"> </span>production
+</span></code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">Checked before anything is created</p>
+<p>EasyRunner checks <code>--type</code> and <code>--location</code> against Hetzner's live catalogue first, including whether that server type is offered in that location. A typo or an unavailable combination fails up front instead of leaving a half-built server.</p>
+</div>
+<p>EasyRunner remembers which link a server was created through, so later commands such as <code>er server delete</code> use the same Hetzner project without you repeating <code>--link</code>.</p>
 <h2 id="initialize-it">Initialize It</h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>er<span class="w"> </span>server<span class="w"> </span>init<span class="w"> </span>my-server<span class="w"> </span>--username<span class="w"> </span>root
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>er<span class="w"> </span>server<span class="w"> </span>doctor<span class="w"> </span>my-server
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>er<span class="w"> </span>server<span class="w"> </span>init<span class="w"> </span>my-server<span class="w"> </span>--username<span class="w"> </span>root<span class="w"> </span>--role<span class="w"> </span>webapphost
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>er<span class="w"> </span>server<span class="w"> </span>doctor<span class="w"> </span>my-server
 </span></code></pre></div>
 <p>After initialization, continue with <a href="../../apps/add-app/">Add an App</a>.</p>
+<h2 id="delete-the-server">Delete the Server</h2>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>er<span class="w"> </span>server<span class="w"> </span>delete<span class="w"> </span>my-server<span class="w"> </span>hetzner
+</span></code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">This destroys the server</p>
+<p><code>er server delete</code> removes the server and its cloud resources from your Hetzner project. Anything stored only on that server is gone.</p>
+</div>
+<p>Servers created by EasyRunner are <strong>protected against accidental deletion</strong>. Hetzner's delete and rebuild protection is switched on for them, and no other EasyRunner command (including <code>er mesh join</code> and <code>er mesh leave</code>, which update the cloud firewall) will ever replace, resize, or destroy the server. <code>er server delete</code> is the only command that lifts the protection.</p>
+<p>If the server was already deleted by hand in the Hetzner console, run <code>er server delete my-server hetzner --refresh</code> to bring EasyRunner's record back in line.</p>
 
 
 

@@ -1372,6 +1372,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../servers/sandbox-host/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set Up a Sandbox Host
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2826,7 +2854,7 @@
 <li>Builds the image with Podman.</li>
 <li>Converts the Compose-format configuration into systemd-managed containers.</li>
 <li>Provisions DNS (when Cloudflare is linked) and configures Caddy to route each <code>web</code> service to its <code>service.domain</code>.</li>
-<li>Starts or restarts the app.</li>
+<li>Starts the app. On a redeploy, only services whose image, configuration, or declared secrets changed are restarted — see <a href="../operations/#what-restarts-on-redeploy">What Restarts on Redeploy</a>.</li>
 </ol>
 <details class="question">
 <summary>Build fails on the server</summary>
