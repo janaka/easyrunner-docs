@@ -59,9 +59,8 @@ Always run `.venv/bin/mkdocs build --strict` after changes and confirm the featu
 
 ## Content Authoring and Site Information Architecture
 
-Go-to-market working docs live in [gtm/](gtm/) (not published by MkDocs). Read
-[gtm/README.md](gtm/README.md) for the layout. Key files: @gtm/positioning.md (the segments / messaging
-contract, also consumed by the Talon Distribution agents) and @gtm/distribution-strategy.md (the
-binding constraint and the policy answering it). Website-only reasoning is in
-[gtm/site-strategy.md](gtm/site-strategy.md); status and open work in [gtm/roadmap.md](gtm/roadmap.md);
-dated decisions in [gtm/decisions.md](gtm/decisions.md).
+Go-to-market working docs are **not in this repo** (it is public). They live as issues labelled
+`gtm` in the private `janaka/easyrunner` repo; list them with
+`gh issue list -R janaka/easyrunner --label gtm --state all`. Read the positioning issue (segments and
+messaging contract) and the distribution strategy issue before writing marketing copy, and never copy
+their content into this repo.
