@@ -142,9 +142,10 @@
       /* Your custom desktop value */
       padding-right: 3.5rem;
       /* Your custom desktop value */
-      width: 40rem;
-      /* Your custom desktop width */
-      max-width: 40rem;
+      /* Wide enough for the two server cards to sit side by side */
+      width: auto;
+      max-width: 58rem;
+      margin: 0 auto;
       text-align: center;
     }
   }
@@ -190,6 +191,10 @@
     font-size: 1.965em;
     line-height: 1.5;
     font-weight: 400;
+    max-width: 40rem;
+    margin-top: 2.5rem;
+    margin-left: auto;
+    margin-right: auto;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     /* -webkit-text-stroke: 0.01em #AD00FF; */
@@ -224,72 +229,331 @@
     margin-top: 1rem;
   }
 
-  .hero-pillars {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-    text-align: left;
-    max-width: 30rem;
-    margin: 0 auto 2.75rem auto;
+  /* --- Two server roles: web app host and agent sandbox host ------------- */
+
+  /* Accent colours per colour scheme. The light values are darker so text
+     and borders keep enough contrast on a white page. */
+  [data-md-color-scheme="slate"] .mdx-container {
+    --er-app: #22c563;
+    --er-app-text: #4ade80;
+    --er-app-tile: #17301f;
+    --er-sbx: #e2b4fb;
+    --er-sbx-text: #e2b4fb;
+    --er-sbx-tile: #2a1d33;
+    --er-sbx-on: #1d0f26;
+    --er-early: #ffc875;
   }
 
-  .pillar {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.9rem;
-    padding: 1rem 1.15rem;
-    border-radius: 0.65rem;
+  [data-md-color-scheme="default"] .mdx-container {
+    --er-app: #16a34a;
+    --er-app-text: #15803d;
+    --er-app-tile: #e8f6ed;
+    --er-sbx: #7e22ce;
+    --er-sbx-text: #7e22ce;
+    --er-sbx-tile: #f3e8fb;
+    --er-sbx-on: #fff;
+    --er-early: #b45309;
+  }
+
+  .er-cli-pill {
+    display: inline-block;
+    margin: 0 0 2.75rem 0;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--md-default-fg-color--lighter);
+    border-radius: 999px;
     background: var(--md-code-bg-color);
-    border: 1px solid var(--md-default-fg-color--lightest);
+    color: var(--md-default-fg-color);
+    font-size: 0.65rem;
   }
 
-  .pillar-icon {
-    font-size: 1.35rem;
-    line-height: 1.3;
-    flex-shrink: 0;
+  .er-cli-pill span {
+    color: var(--er-app-text);
   }
 
-  .pillar-text {
+  /* One column by default: card, "or", card. Three columns only when both
+     cards fit side by side, so the "or" never sits beside a single card. */
+  .er-roles {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    text-align: left;
+  }
+
+  @media screen and (min-width: 70em) {
+    .er-roles {
+      grid-template-columns: minmax(0, 1fr) 4.5rem minmax(0, 1fr);
+    }
+  }
+
+  .er-role {
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
+    gap: 0.9rem;
+    padding: 1.4rem;
+    border: 1px solid var(--er-accent);
+    border-radius: 0.6rem;
+    background: var(--md-code-bg-color);
   }
 
-  .pillar-title {
-    font-family: 'Roboto Mono', monospace;
+  .er-role--app {
+    --er-accent: var(--er-app);
+    --er-accent-text: var(--er-app-text);
+    --er-tile: var(--er-app-tile);
+  }
+
+  .er-role--sandbox {
+    --er-accent: var(--er-sbx);
+    --er-accent-text: var(--er-sbx-text);
+    --er-tile: var(--er-sbx-tile);
+  }
+
+  .er-role__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .er-role__label {
+    color: var(--er-accent-text);
+    font-size: 0.65rem;
     font-weight: 600;
-    font-size: 1em;
-    color: var(--md-typeset-color);
+    letter-spacing: 0.08em;
   }
 
-  .pillar-body {
-    font-size: 0.88em;
-    line-height: 1.55;
+  .er-badge {
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--er-accent);
+    border-radius: 999px;
+    color: var(--er-accent-text);
+    font-size: 0.6rem;
+  }
+
+  .er-badge--early {
+    border-color: var(--er-early);
+    color: var(--er-early);
+  }
+
+  .md-typeset .er-role__title {
+    margin: 0;
+    color: var(--md-default-fg-color);
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  /* The small picture of what runs on the server. */
+  .er-host {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 0.8rem;
+    border: 1px solid var(--md-default-fg-color--lightest);
+    border-radius: 0.4rem;
+    background: var(--md-default-bg-color);
+    color: var(--md-default-fg-color);
+    font-size: 0.65rem;
+    line-height: 1.5;
+  }
+
+  .er-host__traffic {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    color: var(--er-accent-text);
+  }
+
+  .er-host__service {
+    padding: 0.4rem 0.6rem;
+    border: 1px dashed var(--md-default-fg-color--lighter);
+    border-radius: 0.3rem;
+  }
+
+  .er-host__tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .er-tile {
+    flex: 1 1 4.5rem;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--er-accent);
+    border-radius: 0.3rem;
+    background: var(--er-tile);
+  }
+
+  .er-tile span {
+    display: block;
+    color: var(--er-accent-text);
+  }
+
+  .er-tile--muted {
+    border-color: var(--md-default-fg-color--lighter);
+    background: transparent;
+  }
+
+  .er-tile--gone {
+    border-style: dashed;
     color: var(--md-default-fg-color--light);
   }
 
-  .hero-cta {
-    margin-top: 1rem;
-    margin-bottom: 3.5rem;
+  .er-tile--muted span {
+    color: var(--md-default-fg-color--light);
   }
 
-  .hero-cta .md-button {
-    margin: 0.4rem;
+  .md-typeset .er-role__body {
+    margin: 0;
+    color: var(--md-default-fg-color--light);
+    font-size: 0.7rem;
+    line-height: 1.6;
   }
 
-  .hero-ecosystem {
-    margin-top: 1.5rem;
-    margin-bottom: 0;
-    font-size: 0.8rem;
+  .er-role__cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.7rem 1.1rem;
+    margin-top: auto;
+    font-size: 0.7rem;
   }
 
-  .hero-ecosystem a {
-    color: #22c563;
+  .er-role__cta a:not(.md-button) {
+    color: var(--er-accent-text);
     font-weight: 500;
   }
 
-  .hero-ecosystem--tight {
-    margin-top: 0.4rem;
+  .md-typeset .er-button--sandbox,
+  .md-typeset .er-button--sandbox:hover,
+  .md-typeset .er-button--sandbox:focus {
+    border-color: var(--er-sbx);
+    background-color: var(--er-sbx);
+    color: var(--er-sbx-on);
+  }
+
+  .md-typeset .er-button--sandbox:hover,
+  .md-typeset .er-button--sandbox:focus {
+    filter: brightness(1.1);
+  }
+
+  .er-or {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.5rem;
+    color: var(--md-default-fg-color--light);
+    font-size: 0.65rem;
+    text-align: center;
+  }
+
+  @media screen and (min-width: 70em) {
+    .er-or {
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+    }
+  }
+
+  .er-or strong {
+    color: var(--md-default-fg-color);
+    font-size: 0.9rem;
+  }
+
+  .er-both {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.8rem 2rem;
+    margin-bottom: 1.25rem;
+    padding: 1.4rem 1.6rem;
+    border: 1px solid var(--md-default-fg-color--lightest);
+    border-radius: 0.6rem;
+    background: var(--md-code-bg-color);
+    text-align: left;
+  }
+
+  .md-typeset .er-both h2 {
+    flex: 1 1 15rem;
+    min-width: 0;
+    margin: 0;
+    color: var(--md-default-fg-color);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .md-typeset .er-both p {
+    flex: 2 1 23rem;
+    min-width: 0;
+    margin: 0;
+    color: var(--md-default-fg-color--light);
+    font-size: 0.7rem;
+    line-height: 1.6;
+  }
+
+  .er-pillars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    text-align: left;
+  }
+
+  .er-pillar {
+    flex: 1 1 14rem;
+    min-width: 0;
+    padding: 1.1rem 1.2rem;
+    border: 1px solid var(--md-default-fg-color--lightest);
+    border-radius: 0.5rem;
+  }
+
+  .md-typeset .er-pillar h3 {
+    margin: 0 0 0.4rem 0;
+    color: var(--md-default-fg-color);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .md-typeset .er-pillar p {
+    margin: 0;
+    color: var(--md-default-fg-color--light);
+    font-size: 0.7rem;
+    line-height: 1.6;
+  }
+
+  .er-routes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem 2rem;
+    margin-bottom: 3.5rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--md-default-fg-color--lightest);
+    font-size: 0.7rem;
+  }
+
+  /* The hero column is wider than it used to be; keep the demo its old size. */
+  .md-typeset .mdx-hero__content .demo-animations {
+    max-width: min(100%, 600px);
+  }
+
+  .er-routes a {
+    color: var(--er-app-text);
+    font-weight: 500;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+
+    .mdx-container,
+    .mdx-hero__content>* {
+      opacity: 1;
+      animation: none;
+    }
   }
 
   .logos-caption {
@@ -467,40 +731,83 @@
         <!-- Logo/Title would go here -->
       </div>
       <div class="mdx-hero__content">
-        <h2 id="text01">
+        <h1 id="text01">
           <span class="p">Self-hosting, without the server config headache.</span>
-        </h2>
+        </h1>
         <p id="text02">
-          <span class="p">EasyRunner turns any Ubuntu VPS into a hardened, HTTPS web host — and ships your app to it - or a AI Agent sandbox host, driven from your terminal or your AI coding agent.</span>
+          <span class="p">EasyRunner sets up a server you own for one of two jobs: hosting your web app, or running AI agents in isolation. Each job gets its own server. Start with one, and add the other if you need it.</span>
         </p>
-        <div class="hero-pillars" id="text03">
-          <div class="pillar">
-            <span class="pillar-icon" aria-hidden="true">🛡️</span>
-            <span class="pillar-text">
-              <span class="pillar-title">Secure by default</span>
-              <span class="pillar-body">CIS L1 hardening, host + cloud firewall, fail2ban, per-app isolation, encrypted secrets vault, optional WireGuard mesh. The security work most people skip — done for you.</span>
-            </span>
+        <p class="er-cli-pill"><span aria-hidden="true">$</span> er · one CLI on your machine, or driven by your AI coding agent</p>
+        <div class="er-roles">
+          <article class="er-role er-role--app">
+            <div class="er-role__head">
+              <span class="er-role__label">WEB APP HOST</span>
+              <span class="er-badge">Available now</span>
+            </div>
+            <h2 class="er-role__title">Ship your app to a server you own.</h2>
+            <div class="er-host" role="img" aria-label="A web app host: visitors come in on ports 80 and 443 only. Caddy handles HTTPS for every domain. The web and API containers are public; the database is internal.">
+              <div class="er-host__traffic"><span>your visitors</span><span>→</span><span>in on 80 and 443 only</span></div>
+              <div class="er-host__service">Caddy · HTTPS for every domain</div>
+              <div class="er-host__tiles">
+                <div class="er-tile">web<span>public</span></div>
+                <div class="er-tile">api<span>public</span></div>
+                <div class="er-tile er-tile--muted">db<span>internal</span></div>
+              </div>
+            </div>
+            <p class="er-role__body">Custom domains, HTTPS, firewall, fail2ban and encrypted secrets from the first run. Redeploys only restart what changed.</p>
+            <div class="er-role__cta">
+              <a class="md-button md-button--primary" href="/user-docs/quickstart/first-app/">Deploy your first app →</a>
+              <a href="/web-app-hosting/">All hosting features</a>
+            </div>
+          </article>
+          <div class="er-or">
+            <strong>or</strong>
+            <span>one server each</span>
           </div>
-          <div class="pillar">
-            <span class="pillar-icon" aria-hidden="true">💸</span>
-            <span class="pillar-text">
-              <span class="pillar-title">Predictable cost, no lock-in</span>
-              <span class="pillar-body">Pay per app on a buy-once perpetual license, bring any VPS. Your bill never spikes with traffic; nothing rug-pulls you.</span>
-            </span>
+          <article class="er-role er-role--sandbox">
+            <div class="er-role__head">
+              <span class="er-role__label">AGENT SANDBOX HOST</span>
+              <span class="er-badge er-badge--early">Early release</span>
+            </div>
+            <h2 class="er-role__title">Give AI agents somewhere isolated to run.</h2>
+            <div class="er-host" role="img" aria-label="An agent sandbox host: it dials out to your app, wherever that is hosted, and accepts nothing inbound. A daemon starts, stops and watches the sandboxes. Each agent session runs in its own container, which is destroyed afterwards.">
+              <div class="er-host__traffic"><span>your app, anywhere</span><span>←</span><span>dials out, nothing in</span></div>
+              <div class="er-host__service">Daemon · starts, stops, watches</div>
+              <div class="er-host__tiles">
+                <div class="er-tile">session 1<span>agent</span></div>
+                <div class="er-tile">session 2<span>agent</span></div>
+                <div class="er-tile er-tile--muted er-tile--gone">session 3<span>destroyed</span></div>
+              </div>
+            </div>
+            <p class="er-role__body">One container per session, with its own filesystem and network position. Runs Claude Code today; Codex and custom agents are coming soon.</p>
+            <div class="er-role__cta">
+              <a class="md-button er-button--sandbox" href="/user-docs/servers/sandbox-host/">Set up a sandbox host →</a>
+              <a href="/ai-agent-sandbox/#want-to-be-a-design-partner">Become a design partner</a>
+            </div>
+          </article>
+        </div>
+        <div class="er-both">
+          <h2>Running both? They stay on separate servers.</h2>
+          <p>A sandbox host refuses app deploys, and a web host never runs agents. So the worst an agent can be talked into stays in a container you were about to throw away, nowhere near your app, its secrets or its database.</p>
+        </div>
+        <div class="er-pillars">
+          <div class="er-pillar">
+            <h3>Secure by default</h3>
+            <p>The security work most people skip is done for you, on either kind of host.</p>
           </div>
-          <div class="pillar">
-            <span class="pillar-icon" aria-hidden="true">⌨️</span>
-            <span class="pillar-text">
-              <span class="pillar-title">Driven from your terminal — or your AI agent</span>
-              <span class="pillar-body">CLI-first, so Claude Code / Cursor can take a raw repo to a live app. No web control plane to run, patch, or breach.</span>
-            </span>
+          <div class="er-pillar">
+            <h3>Predictable cost, no lock-in</h3>
+            <p>Closed source and paid, with no usage metering and no feature gates. Standard containers on any VPS.</p>
+          </div>
+          <div class="er-pillar">
+            <h3>No control plane to breach</h3>
+            <p>Everything runs from the CLI on your machine. There is no web dashboard to run, patch or expose.</p>
           </div>
         </div>
-        <div class="hero-cta">
-          <a class="md-button md-button--primary" href="/user-docs/quickstart/first-app/">Deploy your first app →</a>
-          <a class="md-button" href="/blog/2026/07/07/you-probably-just-need-a-vps/">Is self-hosting right for you?</a>
-          <p class="hero-ecosystem"><a href="/from-vercel/">Coming from Vercel? →</a></p>
-          <p class="hero-ecosystem hero-ecosystem--tight"><a href="/ai-agent-sandbox/">Building AI agents into your product? →</a></p>
+        <div class="er-routes">
+          <a href="/from-vercel/">Coming from Vercel? →</a>
+          <a href="/blog/2026/07/07/you-probably-just-need-a-vps/">Is self-hosting right for you? →</a>
+          <a href="/pricing/">How pricing works →</a>
         </div>
         <p class="logos-caption">If it runs in a container, it runs on your server.</p>
         <div class="logos-grid">
